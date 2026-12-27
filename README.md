@@ -1,342 +1,68 @@
-<div align="center">
+# WatchDocs
 
-<!-- Organization Logo -->
-<img src="public/uploads/watchdocs.png" width="240" alt="WatchDocs logo">
+Draw a camera installation over a floor plan, label the switch ports and send the next technician an editable survey or a vector drawing. WatchDocs also includes a document preview, field notebook and workflow simulator. It runs in the browser with a local Next.js server.
 
-<!-- Tagline -->
-<h2>👋 WatchDocs — Engineer Workspace</h2>
-<strong>Automation • Preview • Notes • Diagram</strong><br>
-<em>Site Survey Tooling for Network & CCTV</em>
+![East Annex floor plan with two cameras, switch, recorder, access point and cable labels](docs/screenshots/editor.png)
 
-<br>
+*The synthetic East Annex survey opens on first load. Select an object to inspect it or start a blank plan with New survey.*
 
-<p>
-  <img src="https://img.shields.io/badge/Version-1.0.0-B03A2E?style=for-the-badge&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/badge/Status-Production-4CAF50?style=for-the-badge&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/badge/Stack-Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Runtime-Node_20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Container-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-</p>
+## Try it locally
 
-<p>
-  <img src="https://img.shields.io/badge/Field-IT_Infrastructure_%26_Network-00B4D8?style=flat-square&labelColor=1a1a1a" />
-  <a href="https://github.com/opensource-build"><img src="https://img.shields.io/badge/Org-opensource--build-181717?style=flat-square&logo=github&logoColor=white" /></a>
-</p>
+Use Node.js 24 and npm 11. The build downloads fonts from Google Fonts. No database, service account or environment file is required.
 
-</div>
-
----
-
-## 📊 Overview
-
-<table>
-<tr>
-<td width="55%">
-
-###  👩‍🚀Vision
-> *An engineer-first workspace that unifies automation, documentation, site-survey, and architecture diagramming in one lightweight container.*
-
-**WatchDocs** is a single-surface productivity canvas built for the day-to-day work of network, CCTV, and IT-infrastructure engineers. Automate routine checks, sketch topologies, annotate floor plans, and ship living documentation without juggling five separate tools.
-
-</td>
-<td width="45%">
-
-###  📽️Feature Pillars
-- **Automation Playground** - Visual node editor with typed input / process / output nodes, variables, and simulated runs
-- **Preview** - Split-pane Markdown and HTML live preview
-- **Fast-Note** - Rich text notes tuned for field surveys
-- **Playground Diagram** - Network and CCTV topology with floor-plan overlay, styled cables, and flow animations
-
-</td>
-</tr>
-</table>
-
----
-
-## 📸 Screenshots & Views
-
-<div align="center">
-
-| View | Screenshot | Purpose | Highlights |
-|:---|:---|:---|:---|
-| **Automation Playground**<br>(Dark & Light Mode) | <img src="public/uploads/Automation Playground Dark mode.png" width="350"><br><img src="public/uploads/Automation Playground White mode.png" width="350"> | Build repeatable workflows with input, process, and output nodes | Drag-and-drop canvas, per-type inspector, variables, simulated runs |
-| **Preview**<br>(Markdown & HTML) | <img src="public/uploads/Markdown Preview mode.png" width="350"><br><img src="public/uploads/html Preview mode.png" width="350"> | Render live Markdown or HTML next to the source | Split-pane, font size control, export and share |
-| **Fast-Note** | <img src="public/uploads/fastnote mode.png" width="350"> | Capture on-site notes in a mobile-friendly rich editor | Font family and size, alignment, save-to-device, share |
-| **Playground Diagram** | <img src="public/uploads/Playground Diagram mode.png" width="350"> | Map network and CCTV devices over a real floor plan | SVG brand icons, styled connections, annotations, flow animations |
-
-</div>
-
----
-
-## 🫀  Tech Stack
-
-<div align="center">
-
-### Frontend & UI
-<p>
-  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS_4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" />
-  <img src="https://img.shields.io/badge/shadcn%2Fui-0f172a?style=for-the-badge&logo=radix-ui&logoColor=white" />
-  <img src="https://img.shields.io/badge/Lucide_Icons-F56565?style=for-the-badge&logo=lucide&logoColor=white" />
-</p>
-
-### Runtime & Delivery
-<p>
-  <img src="https://img.shields.io/badge/Node.js_20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/Traefik-24A1C1?style=for-the-badge&logo=traefikproxy&logoColor=white" />
-  <img src="https://img.shields.io/badge/Postgres-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
-</p>
-
-</div>
-
----
-
-##  ℹ️Deployment Profile
-
-<div align="center">
-
-| Attribute              | Value                                                     |
-|:-----------------------|:----------------------------------------------------------|
-| **Public URL**         | `https://watchdocs.example.com`                       |
-| **Port mapping**       | `3355:3355` (host : container)                            |
-| **Container name**     | `watchdocs`                                               |
-| **Image tag**          | `watchdocs:1.0.0`                                         |
-| **Docker network**     | `watchdocs-net` (shared, external)                       |
-| **Restart policy**     | `unless-stopped`                                          |
-| **Runs as**            | non-root user `nextjs` (UID 1001)                         |
-| **Healthcheck**        | HTTP `GET /` on `127.0.0.1:3355` every 30s                |
-
-</div>
-
----
-
-##  🏖️Quick Start
-
-### 1. Clone the repository
-
-```bash
+```sh
 git clone https://github.com/opensource-build/watchdocs.git
 cd watchdocs
+npm ci --ignore-scripts
+npm run dev
 ```
 
-### 2. Ensure the shared network exists
+Open [localhost:3000](http://localhost:3000). For this unpublished candidate, extract the supplied source archive and run the npm commands there. The public default branch may differ.
 
-The compose stack expects `watchdocs-net` to already be present on the Docker host. Create it once - every service in the ecosystem (Postgres, Traefik, Syscare, WatchDocs) attaches to the same network so containers can reach each other by name.
+1. In **Survey**, select CAM-01 and edit its label or device notes. Drag the camera and check that the cable follows.
+2. Choose **2.5D** to inspect the layout. Use **SVG** for a drawing of the current view. Switch back to **2D** to edit.
+3. Choose **Save** for portable JSON. In a fresh tab choose **Open**, pick the file and confirm replacement. Use **Fit** if the viewport size changed.
+4. In **Preview**, edit the port table. In **Notes**, record the field check. In **Automation**, choose **Simulate** for the graph order.
 
-```bash
-docker network create watchdocs-net || true
+**Keep your downloads.** Work survives navigation between tools in the same tab. Reloading or closing the tab discards session drafts. Each tool has its own download. A diagram file contains the floor plan and equipment properties, so treat it like a site document.
+
+![Angled drawing of the same East Annex survey](docs/screenshots/angled.png)
+
+*The review view projects the same cable routes, plan and equipment bases. Labels stay upright.*
+
+## Tools and formats
+
+| Tool | What it does | File boundary |
+| --- | --- | --- |
+| Survey | Place equipment, annotate zones, route cables and inspect a floor plan | PNG, JPEG or WebP plan. Open WatchDocs 1.0 or 2.0 JSON. Save 2.0 JSON or export a static SVG |
+| Preview | Edit Markdown with GFM tables or a filtered HTML fragment beside the result | Markdown source or filtered HTML download. Share uses the source |
+| Notes | Format text, lists and alignment for a field log | HTML download or share as text |
+| Automation | Configure nodes and variables and simulate traversal of all branches | JSON snapshot for inspection only. No script execution, requests, message delivery or import |
+
+[Full screenshot gallery](docs/screenshots/README.md) · [Field guide](docs/GUIDE.md) · [Example project](public/east-annex.json)
+
+## Develop and verify
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+npm start
 ```
 
-### 3. Provide environment variables
+Playwright starts the production server on loopback port 3360. To use an existing Chromium binary on Linux, run `CHROMIUM_PATH=/usr/bin/chromium npm run e2e`. The normal production command serves the standalone build on loopback port 3000. See [local hosting](DEPLOYMENT.md) and the [developer handoff](docs/HANDOFF.md).
 
-```bash
-cp .env.example .env
-# edit DATABASE_URL, NEXT_PUBLIC_APP_URL, etc.
-```
+The single App Router page keeps each visited tool's React state in the tab. React controls edit a world-coordinate model, SVG renders the drawing, and a strict schema validates portable files. See [architecture and formats](docs/ARCHITECTURE.md).
 
-### 4. Build and start
+## Development status
 
-```bash
-docker compose up -d --build
-```
+The v0.0.2 development objective retains package version 1.0.0. This is an unpublished candidate. Read the [gate decision](RELEASE-READINESS.md), [QA evidence](docs/QA.md), [UI review](docs/UI.md), [defensive review](docs/SECURITY.md) and [change notes](CHANGELOG.md).
 
-### 5. Verify
+The angled view is schematic. Dimensions are in drawing units. There is no calibrated distance, optical coverage model, automatic cable avoidance, autosave, authentication, database or multi-user synchronization. Use modern browsers with Thai font support for bilingual labels.
 
-```bash
-docker compose ps
-docker compose logs -f watchdocs
-curl -I http://127.0.0.1:3355/
-```
+## License
 
-Open `https://watchdocs.example.com` once the reverse proxy has picked up the Traefik labels, or `http://<host>:3355` for direct access during bring-up.
-
----
-🎋 Project Structure
-
-```
-watchdocs/
-├── app/                      # Next.js App Router (pages, layouts, globals)
-├── components/
-│   ├── ui/                   # shadcn/ui primitives
-│   └── watchdocs/            # Feature components (4 views)
-│       ├── navbar.tsx
-│       ├── status-bar.tsx
-│       ├── automation-playground.tsx
-│       ├── preview-view.tsx
-│       ├── fast-note.tsx
-│       ├── playground-diagram.tsx
-│       └── diagram-icons.tsx
-├── lib/                      # Shared utilities
-├── public/                   # Static assets
-├── Dockerfile                # Multi-stage production image
-├── docker-compose.yml        # Stack definition (watchdocs-net)
-├── DEPLOYMENT.md             # Detailed self-host guide with Postgres
-└── README.md                 # This file
-```
-
----
-
-##  👨‍💻Operational Commands
-
-<div align="center">
-
-| Action                       | Command                                                       |
-|:-----------------------------|:--------------------------------------------------------------|
-| Build image only             | `docker compose build`                                        |
-| Start in background          | `docker compose up -d`                                        |
-| Stop and remove              | `docker compose down`                                         |
-| Rebuild from clean state     | `docker compose up -d --build --force-recreate`               |
-| Follow logs                  | `docker compose logs -f watchdocs`                            |
-| Inspect running container    | `docker exec -it watchdocs sh`                                |
-| Check health                 | `docker inspect --format '{{.State.Health.Status}}' watchdocs` |
-| Prune stale images           | `docker image prune -f`                                       |
-
-</div>
-
----
-
-##  📊 Architecture
-
-```mermaid
-graph LR
-    A[Client Browser] -->|HTTPS| B[Traefik / Edge Proxy]
-    B -->|watchdocs.example.com :443| C[WatchDocs Container :3355]
-    C -->|Read / Write| D[(PostgreSQL)]
-    C -->|Shared LAN| E[Other Services on watchdocs-net]
-    style B fill:#24A1C1,color:#fff
-    style C fill:#B03A2E,color:#fff
-    style D fill:#4169E1,color:#fff
-```
-
-All services share the external `watchdocs-net` Docker network so that internal hostnames like `postgres`, `traefik`, and `watchdocs` resolve without exposing extra ports.
-
----
-
-## 🛢️ Database
-
-WatchDocs can run in **demo mode** (in-memory, no DB) for quick evaluation. For multi-user and persistent workspaces, pair it with a Postgres container on the same network. Full schema, migration SQL, and connection wiring are documented in [**DEPLOYMENT.md**](./DEPLOYMENT.md).
-
-<div align="center">
-
-| Table                  | Purpose                                           |
-|:-----------------------|:--------------------------------------------------|
-| `app_users`            | Account records (replace Supabase Auth)           |
-| `notes`                | Fast-Note documents                               |
-| `preview_docs`         | Preview view Markdown / HTML snippets             |
-| `automations`          | Saved automation graphs                           |
-| `automation_runs`      | Historical simulation / execution logs            |
-| `diagrams`             | Playground Diagram devices, connections, regions  |
-
-</div>
-
----
-
-##  🔐 Security & Hardening
-
-- Runs as **non-root** user inside the container (UID 1001)
-- Reverse-proxy termination for TLS - do not expose `3355` to the public internet
-- Bind-mount nothing into the container by default
-- `.env` secrets stay on the host, never baked into the image
-- Logging capped at 10 MB per file, 5 rotations, to avoid disk pressure
-- Recommended companion services on the same network: Traefik (TLS), Watchtower (auto-update), Uptime Kuma (monitoring)
-
----
-
-## 🚣 Roadmap
-
-<div align="center">
-
-| Milestone                              | Status              |
-|:---------------------------------------|:-------------------:|
-| v1.0 - Four-view workspace             | Released            |
-| v1.1 - Real workflow executor          | Planned             |
-| v1.2 - Multi-user realtime (Yjs)       | Research            |
-| v1.3 - MCP-driven device probes        | Discovery           |
-| v2.0 - Offline PWA for field engineers | Proposed            |
-
-</div>
-
----
-
-## 👨‍💻 Contributing
-
-Pull requests are welcome for bug fixes, performance improvements, and new diagram icons. For larger changes, open an issue first so we can align on scope and direction.
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start the dev server on http://localhost:3000
-pnpm dev
-
-# Produce a production build locally
-pnpm build && pnpm start
-```
-
----
-
-## 🖥️ Support & Contact
-
-<div align="center">
-
-<table>
-<tr>
-<td align="center" width="33%">
-
-### Technical Support
-
-For bugs, deployment questions, and service inquiries
-
-<a href="https://github.com/opensource-build/watchdocs/issues">
-  <img src="https://img.shields.io/badge/GitHub_Issues-D14836?style=for-the-badge&logo=github&logoColor=white" />
-</a>
-
-</td>
-<td align="center" width="33%">
-
-### Partnership
-
-Integration, custom deployment, and collaboration
-
-<a href="https://github.com/opensource-build/watchdocs/discussions">
-  <img src="https://img.shields.io/badge/Discussions-00B4D8?style=for-the-badge&logo=github&logoColor=white" />
-</a>
-
-</td>
-<td align="center" width="33%">
-
-### Follow
-
-Stay updated with the rest of the ecosystem
-
-<a href="https://github.com/opensource-build">
-  <img src="https://img.shields.io/badge/opensource--build-181717?style=for-the-badge&logo=github&logoColor=white" />
-</a>
-
-</td>
-</tr>
-</table>
-
-</div>
-
----
-
-## 🔐 License
-
-Released under the MIT License. See [`LICENSE`](./LICENSE) for details.
-
----
-
-<div align="center">
-
-
-**WatchDocs — Open-Source Engineer Workspace**
-
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=100&section=footer&animation=twinkling" />
-
-</div>
+[MIT](LICENSE) © 2026 opensource-build. Built with Next.js, React, Tailwind CSS, shadcn/ui, Radix and Lucide. Preview uses Marked and DOMPurify. Equipment and brand drawings are from the WatchDocs repository. Product names and marks belong to their respective owners.

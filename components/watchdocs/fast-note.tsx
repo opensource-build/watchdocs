@@ -16,15 +16,9 @@ import {
   Underline,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {formatted} from "@/lib/formatting"
-import {download} from "@/lib/files"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { formatted } from "@/lib/formatting"
+import { download } from "@/lib/files"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -66,12 +60,11 @@ export function FastNote() {
   }
 
   const refreshActive = () => {
-      setActive({
-        bold: document.queryCommandState("bold"),
-        italic: document.queryCommandState("italic"),
-        underline: document.queryCommandState("underline"),
-      })
-
+    setActive({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+      underline: document.queryCommandState("underline"),
+    })
   }
 
   const handleAlign = (a: "left" | "center" | "right") => {
@@ -83,11 +76,11 @@ export function FastNote() {
     const html = formatted(editorRef.current?.innerHTML ?? "")
     const blob = new Blob(
       [
-        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title></head><body style="font-family:${fontFamily};font-size:${fontSize}px;text-align:${align};padding:2rem;">${html}</body></html>`,
+        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title></head><body style="font-family:${fontFamily.replace(/^var\([^)]+\), /, "")};font-size:${fontSize}px;text-align:${align};padding:2rem;">${html}</body></html>`,
       ],
       { type: "text/html" },
     )
-    download(blob,"watchdocs-note.html")
+    download(blob, "watchdocs-note.html")
     toast.success("HTML download requested")
   }
 
@@ -205,6 +198,21 @@ export function FastNote() {
           icon={<ListOrdered className="h-3.5 w-3.5" />}
         />
 
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const editor = editorRef.current
+            if (!editor || !confirm("Clear this note? Save a copy first.")) return
+            editor.replaceChildren()
+            editor.focus()
+            editor.dispatchEvent(new Event("input", { bubbles: true }))
+            setAlign("left")
+            refreshActive()
+          }}
+        >
+          Clear note
+        </Button>
         <div className="ml-auto hidden items-center gap-2 font-mono text-[11px] text-muted-foreground md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           Session draft
@@ -212,14 +220,25 @@ export function FastNote() {
       </div>
 
       {/* Document area */}
-      <div className="min-h-0 flex-1 overflow-auto thin-scrollbar pb-24 md:pb-28">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Note page"
+        className="min-h-0 flex-1 overflow-auto thin-scrollbar"
+      >
         <div className="mx-auto w-full max-w-3xl px-3 py-4 md:px-8 md:py-10">
           <div className="rounded-lg border border-border bg-card shadow-sm">
             <div
               ref={editorRef}
-              contentEditable role="textbox" aria-label="Field notes" aria-multiline="true"
-              onPaste={e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"))}}
-              onDrop={e=>e.preventDefault()}
+              contentEditable
+              role="textbox"
+              aria-label="Field notes"
+              aria-multiline="true"
+              onPaste={(e) => {
+                e.preventDefault()
+                document.execCommand("insertText", false, e.clipboardData.getData("text/plain"))
+              }}
+              onDrop={(e) => e.preventDefault()}
               suppressContentEditableWarning
               onKeyUp={refreshActive}
               onMouseUp={refreshActive}
@@ -235,21 +254,21 @@ export function FastNote() {
             />
           </div>
           <div className="mt-3 px-1 font-mono text-[11px] text-muted-foreground">
-            Tip: Tap the toolbar to format. Use floating buttons to save or share.
+            Paste as plain text. Save a formatted HTML copy before leaving.
           </div>
         </div>
       </div>
 
-      {/* Floating action buttons (bottom) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3 md:bottom-8">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-lg backdrop-blur sm:gap-2 sm:p-1.5">
-          <Button size="sm" variant="ghost" className="h-9 gap-2 rounded-full px-3" onClick={handleSave}>
+      {/* Document actions */}
+      <div className="flex justify-center border-t bg-card p-2">
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="ghost" className="h-9 gap-2 px-3" onClick={handleSave}>
             <Save className="h-4 w-4" />
             <span className="hidden sm:inline">Save to Device</span>
             <span className="sm:hidden">Save</span>
           </Button>
           <div className="h-5 w-px bg-border" />
-          <Button size="sm" className="h-9 gap-2 rounded-full px-3" onClick={handleShare}>
+          <Button size="sm" className="h-9 gap-2 px-3" onClick={handleShare}>
             <Share2 className="h-4 w-4" />
             <span className="hidden sm:inline">Share Note</span>
             <span className="sm:hidden">Share</span>

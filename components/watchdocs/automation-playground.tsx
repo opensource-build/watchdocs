@@ -42,23 +42,11 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {simulate} from "@/lib/simulate"
-import {download} from "@/lib/files"
+import { simulate } from "@/lib/simulate"
+import { download } from "@/lib/files"
 import { toast } from "sonner"
 
 /* ------------------------------------------------------------------ */
@@ -93,18 +81,48 @@ const PALETTE: Record<NodeKind, { title: string; items: PaletteItemDef[] }> = {
   start: {
     title: "Start",
     items: [
-      { type: "http", label: "HTTP Request", icon: Globe, kind: "start", description: "Trigger on HTTP call" },
+      {
+        type: "http",
+        label: "HTTP Request",
+        icon: Globe,
+        kind: "start",
+        description: "Trigger on HTTP call",
+      },
       { type: "webhook", label: "Webhook", icon: Webhook, kind: "start", description: "Listen for webhooks" },
-      { type: "schedule", label: "Schedule", icon: Calendar, kind: "start", description: "Cron-based trigger" },
+      {
+        type: "schedule",
+        label: "Schedule",
+        icon: Calendar,
+        kind: "start",
+        description: "Cron-based trigger",
+      },
       { type: "manual", label: "Manual Trigger", icon: Hand, kind: "start", description: "Run on demand" },
     ],
   },
   process: {
     title: "Process",
     items: [
-      { type: "script", label: "Custom Script", icon: Code2, kind: "process", description: "Run custom JS/TS" },
-      { type: "condition", label: "Condition", icon: GitBranch, kind: "process", description: "If / Else branch" },
-      { type: "transform", label: "Transform", icon: Filter, kind: "process", description: "Map & filter data" },
+      {
+        type: "script",
+        label: "Custom Script",
+        icon: Code2,
+        kind: "process",
+        description: "Run custom JS/TS",
+      },
+      {
+        type: "condition",
+        label: "Condition",
+        icon: GitBranch,
+        kind: "process",
+        description: "If / Else branch",
+      },
+      {
+        type: "transform",
+        label: "Transform",
+        icon: Filter,
+        kind: "process",
+        description: "Map & filter data",
+      },
     ],
   },
   output: {
@@ -120,7 +138,9 @@ const PALETTE: Record<NodeKind, { title: string; items: PaletteItemDef[] }> = {
 }
 
 const TYPE_META: Record<NodeType, { label: string; icon: LucideIcon; kind: NodeKind }> = Object.fromEntries(
-  Object.values(PALETTE).flatMap((g) => g.items.map((i) => [i.type, { label: i.label, icon: i.icon, kind: i.kind }])),
+  Object.values(PALETTE).flatMap((g) =>
+    g.items.map((i) => [i.type, { label: i.label, icon: i.icon, kind: i.kind }]),
+  ),
 ) as Record<NodeType, { label: string; icon: LucideIcon; kind: NodeKind }>
 
 /* ------------------------------------------------------------------ */
@@ -242,9 +262,9 @@ const SEED_EDGES: Edge[] = [
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 
-export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
- const [result,setResult]=useState<ReturnType<typeof simulate>|null>(null)
- const [palette,setPalette]=useState(false)
+export function AutomationPlayground({ onEdit }: { onEdit: () => void }) {
+  const [result, setResult] = useState<ReturnType<typeof simulate> | null>(null)
+  const [palette, setPalette] = useState(false)
   const [nodes, setNodes] = useState<CanvasNode[]>(SEED_NODES)
   const [edges, setEdges] = useState<Edge[]>(SEED_EDGES)
   const [selectedId, setSelectedId] = useState<string | null>("n1")
@@ -278,7 +298,8 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
       }
       setNodes((prev) => [...prev, node])
       setSelectedId(id)
-      setPalette(false);setInspectorOpen(window.innerWidth<1024)
+      setPalette(false)
+      setInspectorOpen(window.innerWidth < 1024)
       toast.success(`${def.label} added`)
     },
     [pan.x, pan.y, scale],
@@ -291,13 +312,11 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
   }, [])
 
   const updateConfig = useCallback((id: string, key: string, value: string) => {
-    setNodes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, config: { ...n.config, [key]: value } } : n)),
-    )
+    setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, config: { ...n.config, [key]: value } } : n)))
   }, [])
 
   const deleteNode = useCallback((id: string) => {
-    setLinkingFrom(current=>current===id?null:current)
+    setLinkingFrom((current) => (current === id ? null : current))
     setNodes((prev) => prev.filter((n) => n.id !== id))
     setEdges((prev) => prev.filter((e) => e.from !== id && e.to !== id))
     setSelectedId(null)
@@ -324,7 +343,12 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
 
   const finishLinking = useCallback(
     (toId: string) => {
-      if (!linkingFrom || linkingFrom === toId || !nodes.some(n=>n.id===linkingFrom) || !nodes.some(n=>n.id===toId)) {
+      if (
+        !linkingFrom ||
+        linkingFrom === toId ||
+        !nodes.some((n) => n.id === linkingFrom) ||
+        !nodes.some((n) => n.id === toId)
+      ) {
         setLinkingFrom(null)
         return
       }
@@ -335,7 +359,7 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
       }
       setLinkingFrom(null)
     },
-    [edges, linkingFrom,nodes],
+    [edges, linkingFrom, nodes],
   )
 
   /* ---------- Node drag (pointer events, mouse + touch) ---------- */
@@ -367,21 +391,17 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
     if (!s) return
     const dx = (e.clientX - s.startX) / scale
     const dy = (e.clientY - s.startY) / scale
-    setNodes((prev) =>
-      prev.map((n) => (n.id === s.id ? { ...n, x: s.origX + dx, y: s.origY + dy } : n)),
-    )
+    setNodes((prev) => prev.map((n) => (n.id === s.id ? { ...n, x: s.origX + dx, y: s.origY + dy } : n)))
   }
 
   const onNodePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     dragState.current = null
-    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
   }
 
   /* ---------- Canvas pan drag ---------- */
 
-  const panState = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
-    null,
-  )
+  const panState = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null)
 
   const onCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (panLocked) return
@@ -404,18 +424,17 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
 
   const onCanvasPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     panState.current = null
-    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
   }
 
   /* ---------- Keyboard: delete selected ---------- */
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if(e.key==="Escape")setLinkingFrom(null)
+      if (e.key === "Escape") setLinkingFrom(null)
       if ((e.key === "Delete" || e.key === "Backspace") && selectedId) {
         const target = e.target as HTMLElement
-        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
-          return
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) return
         e.preventDefault()
         deleteNode(selectedId)
       }
@@ -424,51 +443,63 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
     return () => window.removeEventListener("keydown", onKey)
   }, [selectedId, deleteNode])
 
-  useEffect(()=>{
-    if(nodes!==SEED_NODES||edges!==SEED_EDGES)onEdit()
+  useEffect(() => {
+    if (nodes !== SEED_NODES || edges !== SEED_EDGES) onEdit()
     setResult(null)
-  },[nodes,edges,onEdit])
+  }, [nodes, edges, onEdit])
 
   const resetView = () => {
-    const el=viewportRef.current
-    if(!el||!nodes.length)return
-    const x=Math.min(...nodes.map(n=>n.x)),y=Math.min(...nodes.map(n=>n.y))
-    const w=Math.max(...nodes.map(n=>n.x))-x+NODE_W,h=Math.max(...nodes.map(n=>n.y))-y+NODE_H
-    const z=Math.max(.1,Math.min(1,(el.clientWidth-72)/w,(el.clientHeight-200)/h))
-    setZoom(Math.floor(z*100))
-    setPan({x:32-x*z,y:126-y*z})
+    const el = viewportRef.current
+    if (!el || !nodes.length) return
+    const x = Math.min(...nodes.map((n) => n.x)),
+      y = Math.min(...nodes.map((n) => n.y))
+    const w = Math.max(...nodes.map((n) => n.x)) - x + NODE_W,
+      h = Math.max(...nodes.map((n) => n.y)) - y + NODE_H
+    const z = Math.max(0.1, Math.min(1, (el.clientWidth - 72) / w, (el.clientHeight - 200) / h))
+    setZoom(Math.floor(z * 100))
+    setPan({ x: 32 - x * z, y: 126 - y * z })
   }
 
-  const focusNode=(id:string)=>{
-    const n=nodes.find(node=>node.id===id),el=viewportRef.current
-    if(!n||!el)return
-    if(linkingFrom){finishLinking(id);return}
+  const focusNode = (id: string) => {
+    const n = nodes.find((node) => node.id === id),
+      el = viewportRef.current
+    if (!n || !el) return
+    if (linkingFrom) {
+      finishLinking(id)
+      return
+    }
     setSelectedId(id)
     setZoom(100)
-    setPan({x:(el.clientWidth-NODE_W)/2-n.x,y:(el.clientHeight-NODE_H)/2-n.y})
-    if(window.innerWidth<1024)setInspectorOpen(true)
+    setPan({ x: (el.clientWidth - NODE_W) / 2 - n.x, y: (el.clientHeight - NODE_H) / 2 - n.y })
+    if (window.innerWidth < 1024) setInspectorOpen(true)
   }
-  useEffect(()=>{
-    const el=viewportRef.current!
-    if(nodes!==SEED_NODES)return
-    const adapt=()=>{
-      if(el.clientWidth>0){
-        const z=el.clientWidth<650?100:Math.min(100,Math.floor((el.clientWidth-40)/970*100))
+  useEffect(() => {
+    const el = viewportRef.current!
+    if (nodes !== SEED_NODES) return
+    const adapt = () => {
+      if (el.clientWidth > 0) {
+        const z = el.clientWidth < 650 ? 100 : Math.min(100, Math.floor(((el.clientWidth - 40) / 970) * 100))
         setZoom(z)
-        setPan({x:12,y:95})
+        setPan({ x: 12, y: 95 })
       }
     }
-    const observer=new ResizeObserver(adapt)
+    const observer = new ResizeObserver(adapt)
     observer.observe(el)
-    return ()=>observer.disconnect()
-  },[nodes])
-  const runWorkflow = () => setResult(simulate(nodes,edges))
+    return () => observer.disconnect()
+  }, [nodes])
+  const runWorkflow = () => setResult(simulate(nodes, edges))
   const saveWorkflow = () => {
-    download(new Blob([JSON.stringify({nodes,edges},(key,value)=>key==="secret"?undefined:value,2)],{type:"application/json"}),"workflow.json")
+    download(
+      new Blob(
+        [JSON.stringify({ nodes, edges }, (key, value) => (key === "secret" ? undefined : value), 2)],
+        { type: "application/json" },
+      ),
+      "workflow.json",
+    )
     toast.success("Snapshot download requested")
   }
   const clearCanvas = () => {
-    if(!confirm("Clear all workflow nodes?"))return
+    if (!confirm("Clear all workflow nodes?")) return
     setLinkingFrom(null)
     setNodes([])
     setEdges([])
@@ -506,18 +537,41 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
               </SheetContent>
             </Sheet>
 
-            <select className="h-8 max-w-[152px] rounded border bg-card px-2 text-xs" aria-label="Locate node" value="" onChange={e=>focusNode(e.target.value)}>
-             <option disabled value="">{linkingFrom?"Connect to…":"Locate node"}</option>
-             {nodes.map(n=><option key={n.id} value={n.id}>{n.label||n.type}</option>)}
+            <select
+              className="h-8 max-w-[152px] rounded border bg-card px-2 text-xs"
+              aria-label="Locate node"
+              value=""
+              onChange={(e) => focusNode(e.target.value)}
+            >
+              <option disabled value="">
+                {linkingFrom ? "Connect to…" : "Locate node"}
+              </option>
+              {nodes.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.label || n.type}
+                </option>
+              ))}
             </select>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-red-800 dark:text-red-300 hover:bg-red-500/10" aria-label="Clear workflow" onClick={clearCanvas}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 text-red-800 dark:text-red-300 hover:bg-red-500/10"
+              aria-label="Clear workflow"
+              onClick={clearCanvas}
+            >
               <Trash2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-8 gap-1.5" aria-label="Save workflow snapshot" onClick={saveWorkflow}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5"
+              aria-label="Save workflow snapshot"
+              onClick={saveWorkflow}
+            >
               <Save className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Save</span>
             </Button>
@@ -533,7 +587,11 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
                   <span className="hidden sm:inline">Inspect</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent aria-describedby={undefined} side="right" className="w-[92vw] max-w-[380px] p-0 sm:w-[380px]">
+              <SheetContent
+                aria-describedby={undefined}
+                side="right"
+                className="w-[92vw] max-w-[380px] p-0 sm:w-[380px]"
+              >
                 <SheetHeader className="px-4 pt-4">
                   <SheetTitle className="font-mono">Inspector</SheetTitle>
                 </SheetHeader>
@@ -544,19 +602,37 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
                   onVariablesChange={(vars) => selected && updateNode(selected.id, { variables: vars })}
                   onDelete={() => selected && deleteNode(selected.id)}
                   onDuplicate={() => selected && duplicateNode(selected.id)}
-                  onStartLink={() => {if(selected)startLinking(selected.id);setInspectorOpen(false)}}
+                  onStartLink={() => {
+                    if (selected) startLinking(selected.id)
+                    setInspectorOpen(false)
+                  }}
                 />
               </SheetContent>
             </Sheet>
           </div>
         </div>
 
-        {result&&<div role="status" className="absolute inset-x-3 bottom-5 z-10 mr-16 max-h-[42%] overflow-auto rounded-md border bg-card p-4 text-sm shadow-sm">
-          <strong>Simulation · graph order only</strong>
-          <Button variant="ghost" size="icon-sm" className="float-right" aria-label="Close result" onClick={()=>setResult(null)}><X/></Button>
-          <p className="mb-2 text-xs text-muted-foreground">No requests, scripts or writes. All branches included.</p>
-          {result.error??result.steps?.join(" → ")}
-        </div>}
+        {result && (
+          <div
+            role="status"
+            className="absolute inset-x-3 bottom-5 z-10 mr-16 max-h-[42%] overflow-auto rounded-md border bg-card p-4 text-sm shadow-sm"
+          >
+            <strong>Simulation · graph order only</strong>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="float-right"
+              aria-label="Close result"
+              onClick={() => setResult(null)}
+            >
+              <X />
+            </Button>
+            <p className="mb-2 text-xs text-muted-foreground">
+              No requests, scripts or writes. All branches included.
+            </p>
+            {result.error ?? result.steps?.join(" → ")}
+          </div>
+        )}
         {/* Canvas viewport */}
         <div
           ref={viewportRef}
@@ -580,11 +656,14 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
           {/* Transform container */}
           <div
             className="absolute left-0 top-0 origin-top-left"
-            style={{
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
-              "--hit": Math.max(28,26/scale)+"px",width: 2400,
-              height: 1600,
-            } as React.CSSProperties}
+            style={
+              {
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+                "--hit": Math.max(28, 26 / scale) + "px",
+                width: 2400,
+                height: 1600,
+              } as React.CSSProperties
+            }
           >
             {/* Edges */}
             <svg
@@ -679,7 +758,14 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
             <ZoomOut className="h-4 w-4" />
           </Button>
           <Separator />
-          <Button variant="ghost" size="icon" onClick={resetView} aria-label="Fit workflow" title="Fit workflow" className="h-9 w-9">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={resetView}
+            aria-label="Fit workflow"
+            title="Fit workflow"
+            className="h-9 w-9"
+          >
             <MousePointer2 className="h-4 w-4" />
           </Button>
           <Separator />
@@ -762,7 +848,10 @@ export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
                 onVariablesChange={(vars) => selected && updateNode(selected.id, { variables: vars })}
                 onDelete={() => selected && deleteNode(selected.id)}
                 onDuplicate={() => selected && duplicateNode(selected.id)}
-                onStartLink={() => {if(selected)startLinking(selected.id);setInspectorOpen(false)}}
+                onStartLink={() => {
+                  if (selected) startLinking(selected.id)
+                  setInspectorOpen(false)
+                }}
               />
             </div>
           </div>
@@ -838,7 +927,8 @@ function PaletteContent({ onAdd }: { onAdd: (def: PaletteItemDef) => void }) {
             Tip
           </div>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Select a node to edit its variables and action. Choose an output, then another node’s input. Use sample values only.
+            Select a node to edit its variables and action. Choose an output, then another node’s input. Use
+            sample values only.
           </p>
         </div>
       </div>
@@ -899,6 +989,7 @@ function NodeCard({
       {/* input dot */}
       <button
         data-no-drag
+        disabled={!linkingActive || isLinkingFrom}
         onClick={(e) => {
           e.stopPropagation()
           if (linkingActive) onFinishLink()
@@ -1082,7 +1173,8 @@ function InspectorContent({
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs">Label</Label>
-                <Input aria-label="Node label"
+                <Input
+                  aria-label="Node label"
                   value={node.label}
                   onChange={(e) => onLabelChange(e.target.value)}
                   className="h-8 text-xs"
@@ -1163,7 +1255,11 @@ function ConfigFields({
             onChange={(v) => onChange("method", v)}
             options={["GET", "POST", "PUT", "DELETE"]}
           />
-          <FieldText label="Placeholder only · omitted from export" value={c.secret} onChange={(v) => onChange("secret", v)} />
+          <FieldText
+            label="Placeholder only · omitted from export"
+            value={c.secret}
+            onChange={(v) => onChange("secret", v)}
+          />
         </>
       )
     case "schedule":
@@ -1184,13 +1280,7 @@ function ConfigFields({
             onChange={(v) => onChange("language", v)}
             options={["javascript", "typescript", "python"]}
           />
-          <FieldTextarea
-            label="Code"
-            value={c.code}
-            onChange={(v) => onChange("code", v)}
-            mono
-            rows={8}
-          />
+          <FieldTextarea label="Code" value={c.code} onChange={(v) => onChange("code", v)} mono rows={8} />
         </>
       )
     case "condition":
@@ -1245,7 +1335,12 @@ function ConfigFields({
       return (
         <>
           <FieldText label="Channel" value={c.channel} onChange={(v) => onChange("channel", v)} />
-          <FieldTextarea label="Message" value={c.message} onChange={(v) => onChange("message", v)} rows={4} />
+          <FieldTextarea
+            label="Message"
+            value={c.message}
+            onChange={(v) => onChange("message", v)}
+            rows={4}
+          />
         </>
       )
     case "email":
@@ -1295,7 +1390,8 @@ function FieldText({
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">{label}</Label>
-      <Input aria-label={label}
+      <Input
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn("h-8 text-xs", mono && "font-mono")}
@@ -1320,7 +1416,8 @@ function FieldTextarea({
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">{label}</Label>
-      <Textarea aria-label={label}
+      <Textarea
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
@@ -1397,18 +1494,23 @@ function VariablesPanel({
           </p>
         ) : (
           variables.map((v, i) => (
-            <div key={i} className="flex items-center gap-1.5 rounded-md border border-border bg-card/50 p-1.5">
+            <div
+              key={i}
+              className="flex items-center gap-1.5 rounded-md border border-border bg-card/50 p-1.5"
+            >
               <Input
                 value={v.name}
                 onChange={(e) => update(i, { name: e.target.value })}
-                aria-label="Variable name" placeholder="name"
+                aria-label="Variable name"
+                placeholder="name"
                 className="h-7 flex-1 font-mono text-[11px]"
               />
               <span className="font-mono text-[11px] text-muted-foreground">=</span>
               <Input
                 value={v.value}
                 onChange={(e) => update(i, { value: e.target.value })}
-                aria-label="Variable value" placeholder="value"
+                aria-label="Variable value"
+                placeholder="value"
                 className="h-7 flex-1 font-mono text-[11px]"
               />
               <Button

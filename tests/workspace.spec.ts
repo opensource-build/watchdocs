@@ -1,214 +1,423 @@
-import {test,expect,type Page} from "@playwright/test"
-import {readFile} from "node:fs/promises"
+import { test, expect, type Page } from "@playwright/test"
+import { readFile } from "node:fs/promises"
 import demo from "../public/east-annex.json"
 
-const button=(p:Page,name:string)=>p.getByRole("button",{name,exact:true})
-const click=async(p:Page,name:string)=>button(p,name).click()
-const shot=async(p:Page,name:string)=>{
- if(!process.env.WATCHDOCS_CAPTURE)return
- await p.evaluate(()=>document.fonts.ready)
- await p.screenshot({path:"docs/screenshots/"+name+".png",animations:"disabled"})
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true })
+const click = async (p: Page, name: string) => button(p, name).click()
+const shot = async (p: Page, name: string) => {
+  if (!process.env.WATCHDOCS_CAPTURE) return
+  await p.evaluate(() => document.fonts.ready)
+  await p.screenshot({ path: "docs/screenshots/" + name + ".png", animations: "disabled" })
 }
-async function getFile(p:Page,name:string){
- const [download]=await Promise.all([p.waitForEvent("download"),click(p,name)])
- return readFile(await download.path(),"utf8")
+async function getFile(p: Page, name: string) {
+  const [download] = await Promise.all([p.waitForEvent("download"), click(p, name)])
+  return readFile(await download.path(), "utf8")
 }
-const save=async(p:Page)=>JSON.parse(await getFile(p,"Save"))
-const canvas=(p:Page)=>p.getByRole("region",{name:"Survey canvas"})
-const projectFile=(p:Page)=>p.locator('input[aria-label="Project file"]')
-const jsonFile=(data:unknown)=>({name:"survey.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))})
-const errors:string[]=[]
-async function start(p:Page){
- p.on("console",m=>{if(["warning","error"].includes(m.type()))errors.push(m.text())})
- p.on("pageerror",e=>errors.push(e.message))
- await p.route("**/*",r=>{
- const url=new URL(r.request().url())
- if(url.hostname==="127.0.0.1")return r.continue()
- errors.push("External request "+url.hostname);return r.abort()
- })
- await p.goto("/")
- await expect(p.locator("[data-device]")).toHaveCount(5)
- await expect(p.locator("output")).not.toHaveText("100%")
- await p.evaluate(()=>document.fonts.ready)
+const save = async (p: Page) => JSON.parse(await getFile(p, "Save"))
+const canvas = (p: Page) => p.getByRole("region", { name: "Survey canvas" })
+const projectFile = (p: Page) => p.locator('input[aria-label="Project file"]')
+const jsonFile = (data: unknown) => ({
+  name: "survey.json",
+  mimeType: "application/json",
+  buffer: Buffer.from(JSON.stringify(data)),
+})
+const errors: string[] = []
+async function start(p: Page) {
+  p.on("console", (m) => {
+    if (["warning", "error"].includes(m.type())) errors.push(m.text())
+  })
+  p.on("pageerror", (e) => errors.push(e.message))
+  await p.route("**/*", (r) => {
+    const url = new URL(r.request().url())
+    if (url.hostname === "127.0.0.1") return r.continue()
+    errors.push("External request " + url.hostname)
+    return r.abort()
+  })
+  await p.goto("/")
+  await expect(p.locator("[data-device]")).toHaveCount(5)
+  await expect(p.locator("output")).not.toHaveText("100%")
+  await p.evaluate(() => document.fonts.ready)
 }
-test.beforeEach(async({page})=>{errors.length=0;await start(page)})
-test.afterEach(()=>expect(errors).toEqual([]))
-async function readSvg(p:Page,xml:string,angled:boolean){
- const parsed=await p.evaluate(async source=>{
- const doc=new DOMParser().parseFromString(source,"image/svg+xml")
- const img=new Image()
- img.src=URL.createObjectURL(new Blob([source],{type:"image/svg+xml"}))
- await img.decode()
- const context=document.createElement("canvas")
- context.width=img.naturalWidth;context.height=img.naturalHeight
- const ctx=context.getContext("2d")!
- ctx.drawImage(img,0,0)
- const data=ctx.getImageData(0,0,context.width,context.height).data
- let filled=0
- for(let i=3;i<data.length;i+=4)if(data[i]>200)filled++
- return {error:doc.querySelector("parsererror")?.textContent,filled,plan:doc.querySelector("image")?.getAttribute("href"),
- devices:doc.querySelectorAll("[data-device]").length,content:doc.documentElement.textContent,
- transform:doc.querySelector("image")?.parentElement?.getAttribute("transform"),
- path:doc.querySelector('[data-item="c4"] path')?.getAttribute("d")}
- },xml)
- expect(parsed.error).toBeUndefined()
- expect(parsed.plan).toBe(demo.canvas.backgroundImage.src)
- expect(parsed.filled).toBeGreaterThan(300000)
- expect(parsed.devices).toBe(5)
- expect(parsed.path).toBe("M464 134 L605 134 L605 448 L746 448")
- expect(parsed.content).toContain("C-01 → SW-01 / P08")
- expect(parsed.content).toContain("CAM-01 กล้องหน้าประตู")
- expect(parsed.content).toContain("Allow 2 m service loop.")
- expect(parsed.transform).toBe(angled?"matrix(1 .22 -.46 .74 0 0)":null)
+test.beforeEach(async ({ page }) => {
+  errors.length = 0
+  await start(page)
+})
+test.afterEach(() => expect(errors).toEqual([]))
+async function readSvg(p: Page, xml: string, angled: boolean) {
+  const parsed = await p.evaluate(async (source) => {
+    const doc = new DOMParser().parseFromString(source, "image/svg+xml")
+    const img = new Image()
+    img.src = URL.createObjectURL(new Blob([source], { type: "image/svg+xml" }))
+    await img.decode()
+    const context = document.createElement("canvas")
+    context.width = img.naturalWidth
+    context.height = img.naturalHeight
+    const ctx = context.getContext("2d")!
+    ctx.drawImage(img, 0, 0)
+    const data = ctx.getImageData(0, 0, context.width, context.height).data
+    let filled = 0
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 200) filled++
+    return {
+      error: doc.querySelector("parsererror")?.textContent,
+      filled,
+      plan: doc.querySelector("image")?.getAttribute("href"),
+      devices: doc.querySelectorAll("[data-device]").length,
+      content: doc.documentElement.textContent,
+      transform: doc.querySelector("image")?.parentElement?.getAttribute("transform"),
+      path: doc.querySelector('[data-item="c4"] path')?.getAttribute("d"),
+    }
+  }, xml)
+  expect(parsed.error).toBeUndefined()
+  expect(parsed.plan).toBe(demo.canvas.backgroundImage.src)
+  expect(parsed.filled).toBeGreaterThan(300000)
+  expect(parsed.devices).toBe(5)
+  expect(parsed.path).toBe("M464 134 L605 134 L605 448 L746 448")
+  expect(parsed.content).toContain("C-01 → SW-01 / P08")
+  expect(parsed.content).toContain("CAM-01 กล้องหน้าประตู")
+  expect(parsed.content).toContain("Allow 2 m service loop.")
+  expect(parsed.transform).toBe(angled ? "matrix(1 .22 -.46 .74 0 0)" : null)
 }
 
-test("exact project, plan and edits survive download and clean-profile import",async({page,browser,baseURL})=>{
- await shot(page,"editor")
- const cam=page.locator("[data-device=cam1]")
- const loc=(await cam.boundingBox())!
- await page.mouse.move(loc.x+loc.width/2,loc.y+24)
- await page.mouse.down();await page.mouse.move(loc.x+loc.width/2+42,loc.y+44,{steps:6});await page.mouse.up()
- const field=page.getByLabel("Label",{exact:true})
- await expect(field).toHaveValue(demo.devices[0].label)
- await field.press("End");await field.pressSequentially(" & West")
- await expect(field).toBeFocused()
- await page.getByLabel("Device notes").fill("Bracket A\nCheck lens")
- await shot(page,"inspector")
- await click(page,"Zoom in")
- await click(page,"Plan")
- await page.getByRole("slider").press("ArrowLeft")
- await shot(page,"floor-plan")
- const raw=await getFile(page,"Save")
- const data=JSON.parse(raw)
- expect(data.canvas.backgroundImage).toEqual(demo.canvas.backgroundImage)
- expect(data.devices[0].x).toBeGreaterThan(demo.devices[0].x+35)
- expect(data.devices[0].label).toBe(demo.devices[0].label+" & West")
- expect(data.canvas.zoom).toBeGreaterThan(1)
- expect(data.canvas.backgroundOpacity).toBeCloseTo(.85)
- await shot(page,"save")
- const other=await browser.newContext({baseURL,viewport:{width:1440,height:900}})
- const fresh=await other.newPage()
- await start(fresh)
- await expect(fresh.locator("[data-device=cam1]")).toHaveText(demo.devices[0].label)
- fresh.once("dialog",d=>d.accept())
- const chooser=fresh.waitForEvent("filechooser")
- await click(fresh,"Open")
- await (await chooser).setFiles({name:"saved.json",mimeType:"application/json",buffer:Buffer.from(raw)})
- await expect(fresh.locator("[data-device=cam1]")).toHaveText(data.devices[0].label)
- await shot(fresh,"open")
- const pixels=await fresh.locator("image").evaluate(async el=>{
- const img=new Image()
- img.src=el.getAttribute("href")!
- await img.decode()
- const ctx=document.createElement("canvas").getContext("2d")!
- ctx.drawImage(img,0,0)
- return [img.width,img.height,...ctx.getImageData(22,22,1,1).data]
- })
- expect(pixels).toEqual([900,600,50,77,97,255])
- expect(await save(fresh)).toEqual(data)
- expect(await getFile(fresh,"SVG")).toContain("&amp; West")
- await other.close()
+test("exact project, plan and edits survive download and clean-profile import", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await shot(page, "editor")
+  const cam = page.locator("[data-device=cam1]")
+  const loc = (await cam.boundingBox())!
+  await page.mouse.move(loc.x + loc.width / 2, loc.y + 24)
+  await page.mouse.down()
+  await page.mouse.move(loc.x + loc.width / 2 + 42, loc.y + 44, { steps: 6 })
+  await page.mouse.up()
+  const field = page.getByLabel("Label", { exact: true })
+  await expect(field).toHaveValue(demo.devices[0].label)
+  await field.press("End")
+  await field.pressSequentially(" & West")
+  await expect(field).toBeFocused()
+  await page.getByLabel("Device notes").fill("Bracket A\nCheck lens")
+  await shot(page, "inspector")
+  await click(page, "Zoom in")
+  await click(page, "Plan")
+  await page.getByRole("slider").press("ArrowLeft")
+  await shot(page, "floor-plan")
+  const raw = await getFile(page, "Save")
+  const data = JSON.parse(raw)
+  expect(data.canvas.backgroundImage).toEqual(demo.canvas.backgroundImage)
+  expect(data.devices[0].x).toBeGreaterThan(demo.devices[0].x + 35)
+  expect(data.devices[0].label).toBe(demo.devices[0].label + " & West")
+  expect(data.canvas.zoom).toBeGreaterThan(1)
+  expect(data.canvas.backgroundOpacity).toBeCloseTo(0.85)
+  await expect(page.getByText("JSON download requested").first()).toBeVisible()
+  await shot(page, "save")
+  const other = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } })
+  const fresh = await other.newPage()
+  await start(fresh)
+  await expect(fresh.locator("[data-device=cam1]")).toHaveText(demo.devices[0].label)
+  fresh.once("dialog", (d) => d.accept())
+  const chooser = fresh.waitForEvent("filechooser")
+  await click(fresh, "Open")
+  await (
+    await chooser
+  ).setFiles({ name: "saved.json", mimeType: "application/json", buffer: Buffer.from(raw) })
+  await expect(fresh.locator("[data-device=cam1]")).toHaveText(data.devices[0].label)
+  await expect(fresh.getByText("Project opened")).toBeVisible()
+  await shot(fresh, "open")
+  const pixels = await fresh.locator("image").evaluate(async (el) => {
+    const img = new Image()
+    img.src = el.getAttribute("href")!
+    await img.decode()
+    const ctx = document.createElement("canvas").getContext("2d")!
+    ctx.drawImage(img, 0, 0)
+    return [img.width, img.height, ...ctx.getImageData(22, 22, 1, 1).data]
+  })
+  expect(pixels).toEqual([900, 600, 50, 77, 97, 255])
+  expect(await save(fresh)).toEqual(data)
+  expect(await getFile(fresh, "SVG")).toContain("&amp; West")
+  await other.close()
 })
 
-test("preview is derived, read-only and both SVGs decode",async({page})=>{
- const before=await save(page)
- await readSvg(page,await getFile(page,"SVG"),false)
- await click(page,"2.5D")
- await expect(button(page,"Save")).toHaveCount(0)
- await expect(page.getByLabel("Project name")).toBeDisabled()
- const device=page.locator("[data-device=sw]")
- await expect(device).toHaveAttribute("transform","translate(402.36 201.24)")
- await shot(page,"angled")
- await readSvg(page,await getFile(page,"SVG"),true)
- await device.click()
- await page.keyboard.press("Delete")
- await click(page,"Zoom in")
- await click(page,"2D")
- expect(await save(page)).toEqual(before)
+test("preview is derived, read-only and both SVGs decode", async ({ page }) => {
+  const before = await save(page)
+  await readSvg(page, await getFile(page, "SVG"), false)
+  await click(page, "2.5D")
+  await expect(button(page, "Save")).toHaveCount(0)
+  await expect(page.getByLabel("Project name")).toBeDisabled()
+  const device = page.locator("[data-device=sw]")
+  await expect(device).toHaveAttribute("transform", "translate(402.36 201.24)")
+  await shot(page, "angled")
+  await readSvg(page, await getFile(page, "SVG"), true)
+  await device.click()
+  await page.keyboard.press("Delete")
+  await click(page, "Zoom in")
+  await click(page, "2D")
+  expect(await save(page)).toEqual(before)
 })
 
-test("rejects invalid projects atomically and accepts v1 and empty",async({page})=>{
- const saved=await save(page)
- for(const bad of [
- {...demo,version:"4"}, {},{...demo,devices:[]},
- {...demo,devices:demo.devices.map(d=>({...d,type:"unlisted"}))},
- {...demo,canvas:{...demo.canvas,backgroundImage:{width:30,height:20,src:"data:image/png;base64,QUJD"}}},
- {...demo,canvas:{...demo.canvas,backgroundImage:{...demo.canvas.backgroundImage,width:30}}},
- {...demo,connections:[...demo.connections,demo.connections[0]]},
- ]){
- await projectFile(page).setInputFiles(jsonFile(bad))
- await expect(page.locator("main").getByRole("alert")).toContainText("kept")
- expect(await save(page)).toEqual(saved)
- await expect(page.locator("main").getByRole("alert")).toHaveCount(0)
- }
- await projectFile(page).setInputFiles({...jsonFile({}),buffer:Buffer.alloc(10485761)})
- await expect(page.locator("main").getByRole("alert")).toContainText("10 MiB")
- await projectFile(page).setInputFiles({...jsonFile({}),buffer:Buffer.from("{")})
- await expect(page.locator("main").getByRole("alert")).toContainText("Invalid JSON")
- await shot(page,"import-error")
- expect(await save(page)).toEqual(saved)
- const v1=JSON.parse(JSON.stringify(demo))
- delete v1.name;delete v1.canvas.panLocked;delete v1.canvas.backgroundImage
- v1.version="1.0"
- page.once("dialog",d=>d.dismiss())
- await projectFile(page).setInputFiles(jsonFile(v1))
- await expect(page.getByText("Reading file…")).toHaveCount(0)
- expect(await save(page)).toEqual(saved)
- page.once("dialog",d=>d.accept())
- await projectFile(page).setInputFiles(jsonFile(v1))
- await expect(page.locator("image")).toHaveCount(0)
- const migrated=await save(page)
- expect(migrated.devices).toEqual(demo.devices)
- expect(migrated.version).toBe("2.0")
- page.once("dialog",d=>d.accept())
- await click(page,"New survey")
- await expect(page.getByText("Blank survey")).toBeVisible()
- await expect(button(page,"SVG")).toBeDisabled()
- const empty=await save(page)
- expect(empty.devices).toEqual([])
- await shot(page,"empty")
- await click(page,"Plan")
- await page.locator('[aria-label="Floor plan file"]').setInputFiles({name:"plan.png",mimeType:"image/png",buffer:Buffer.from(demo.canvas.backgroundImage.src.split(",")[1],"base64")})
- await expect(page.locator("image")).toHaveAttribute("href",demo.canvas.backgroundImage.src)
- page.once("dialog",d=>d.accept())
- await projectFile(page).setInputFiles(jsonFile(empty))
- await expect(page.getByText("Blank survey")).toBeVisible()
+test("rejects invalid projects atomically and accepts v1 and empty", async ({ page }) => {
+  const saved = await save(page)
+  for (const bad of [
+    { ...demo, version: "4" },
+    {},
+    { ...demo, devices: [] },
+    { ...demo, devices: demo.devices.map((d) => ({ ...d, type: "unlisted" })) },
+    {
+      ...demo,
+      canvas: {
+        ...demo.canvas,
+        backgroundImage: { width: 30, height: 20, src: "data:image/png;base64,QUJD" },
+      },
+    },
+    { ...demo, canvas: { ...demo.canvas, backgroundImage: { ...demo.canvas.backgroundImage, width: 30 } } },
+    { ...demo, connections: [...demo.connections, demo.connections[0]] },
+  ]) {
+    await projectFile(page).setInputFiles(jsonFile(bad))
+    await expect(page.locator("main").getByRole("alert")).toContainText("kept")
+    expect(await save(page)).toEqual(saved)
+    await expect(page.locator("main").getByRole("alert")).toHaveCount(0)
+  }
+  await projectFile(page).setInputFiles({ ...jsonFile({}), buffer: Buffer.alloc(10485761) })
+  await expect(page.locator("main").getByRole("alert")).toContainText("10 MiB")
+  await projectFile(page).setInputFiles({ ...jsonFile({}), buffer: Buffer.from("{") })
+  await expect(page.locator("main").getByRole("alert")).toContainText("Invalid JSON")
+  await page.locator("[data-sonner-toast]").first().waitFor({ state: "hidden" })
+  await shot(page, "import-error")
+  expect(await save(page)).toEqual(saved)
+  const v1 = JSON.parse(JSON.stringify(demo))
+  delete v1.name
+  delete v1.canvas.panLocked
+  delete v1.canvas.backgroundImage
+  v1.version = "1.0"
+  page.once("dialog", (d) => d.dismiss())
+  await projectFile(page).setInputFiles(jsonFile(v1))
+  await expect(page.getByText("Reading file…")).toHaveCount(0)
+  expect(await save(page)).toEqual(saved)
+  page.once("dialog", (d) => d.accept())
+  await projectFile(page).setInputFiles(jsonFile(v1))
+  await expect(page.locator("image")).toHaveCount(0)
+  const migrated = await save(page)
+  expect(migrated.devices).toEqual(demo.devices)
+  expect(migrated.version).toBe("2.0")
+  page.once("dialog", (d) => d.accept())
+  await click(page, "New survey")
+  await expect(page.getByText("Blank survey")).toBeVisible()
+  await expect(button(page, "SVG")).toBeDisabled()
+  const empty = await save(page)
+  expect(empty.devices).toEqual([])
+  await shot(page, "empty")
+  await click(page, "Plan")
+  await page
+    .locator('[aria-label="Floor plan file"]')
+    .setInputFiles({
+      name: "plan.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(demo.canvas.backgroundImage.src.split(",")[1], "base64"),
+    })
+  await expect(page.locator("image")).toHaveAttribute("href", demo.canvas.backgroundImage.src)
+  page.once("dialog", (d) => d.accept())
+  await projectFile(page).setInputFiles(jsonFile(empty))
+  await expect(page.getByText("Blank survey")).toBeVisible()
 })
 
-test("create, wire, route, annotate, hide and recover equipment",async({page})=>{
- page.once("dialog",d=>d.accept())
- await click(page,"New survey")
- await click(page,"Router");await click(page,"Back to equipment");await click(page,"Switch")
- const nodes=page.locator("[data-device]")
- const positions=await nodes.evaluateAll(els=>els.map(el=>el.getAttribute("transform")))
- expect(positions[0]).not.toBe(positions[1])
- await click(page,"Connect")
- await page.getByLabel("Cable type").selectOption("fiber")
- await nodes.first().click();await nodes.last().click()
- await page.getByLabel("Routing").selectOption("curved")
- await page.getByLabel("Label",{exact:true}).fill("Optical / B")
- await page.getByLabel("Animate flow").check()
- await expect(page.locator("animateMotion")).toHaveCount(1)
- await shot(page,"cables")
- await canvas(page).focus()
- await page.keyboard.press("t")
- await canvas(page).click({position:{x:90,y:110}})
- await page.getByRole("textbox",{name:"Note",exact:true}).fill("First\nSecond")
- await click(page,"Region")
- await canvas(page).click({position:{x:100,y:290}})
- await page.getByLabel("Region name").fill("Closet")
- await nodes.first().click()
- await page.getByLabel("Visible").uncheck()
- await expect(nodes).toHaveCount(1)
- await click(page,"Objects")
- await page.getByText("Hidden",{exact:true}).click()
- await page.getByLabel("Visible").check()
- const data=await save(page)
- expect(data.devices).toHaveLength(2)
- expect(data.connections[0]).toMatchObject({label:"Optical / B",connectionType:"fiber",routingType:"curved",animated:true})
- expect(data.textBoxes[0].content).toBe("First\nSecond")
- expect(data.regions[0].name).toBe("Closet")
- page.once("dialog",d=>d.accept())
- await click(page,"Delete")
- expect((await save(page)).connections).toHaveLength(0)
+test("create, wire, route, annotate, hide and recover equipment", async ({ page }) => {
+  page.once("dialog", (d) => d.accept())
+  await click(page, "New survey")
+  await click(page, "Router")
+  await click(page, "Back to equipment")
+  await click(page, "Switch")
+  const nodes = page.locator("[data-device]")
+  const positions = await nodes.evaluateAll((els) => els.map((el) => el.getAttribute("transform")))
+  expect(positions[0]).not.toBe(positions[1])
+  await click(page, "Connect")
+  await page.getByLabel("Cable type").selectOption("fiber")
+  await nodes.first().click()
+  await nodes.last().click()
+  await page.getByLabel("Routing").selectOption("curved")
+  await page.getByLabel("Label", { exact: true }).fill("Optical / B")
+  await page.getByLabel("Animate flow").check()
+  await expect(page.locator("animateMotion")).toHaveCount(1)
+  await shot(page, "cables")
+  await canvas(page).focus()
+  await page.keyboard.press("t")
+  await canvas(page).click({ position: { x: 90, y: 110 } })
+  await page.getByRole("textbox", { name: "Note", exact: true }).fill("First\nSecond")
+  await click(page, "Region")
+  await canvas(page).click({ position: { x: 100, y: 290 } })
+  await page.getByLabel("Region name").fill("Closet")
+  await nodes.first().click()
+  await page.getByLabel("Visible").uncheck()
+  await expect(nodes).toHaveCount(1)
+  await click(page, "Objects")
+  await page.getByText("Hidden", { exact: true }).click()
+  await page.getByLabel("Visible").check()
+  const data = await save(page)
+  expect(data.devices).toHaveLength(2)
+  expect(data.connections[0]).toMatchObject({
+    label: "Optical / B",
+    connectionType: "fiber",
+    routingType: "curved",
+    animated: true,
+  })
+  expect(data.textBoxes[0].content).toBe("First\nSecond")
+  expect(data.regions[0].name).toBe("Closet")
+  page.once("dialog", (d) => d.accept())
+  await click(page, "Delete")
+  expect((await save(page)).connections).toHaveLength(0)
 })
+test("Markdown, HTML and notes keep separate drafts and export real content", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await click(page, "Preview")
+  const src = page.getByRole("textbox", { name: "Document source" })
+  const rendered = page.getByRole("region", { name: "Rendered document" })
+  await expect(rendered.getByRole("cell", { name: "กล้องหน้าประตู" })).toBeVisible()
+  await shot(page, "markdown")
+  const text = "# East Annex\n\n**CAM-01** กล้องหน้าประตู"
+  await src.fill(text)
+  await expect(rendered.locator("strong")).toHaveText("CAM-01")
+  await click(page, "Increase font size")
+  await expect(src).toHaveCSS("font-size", "15px")
+  expect(await getFile(page, "Export")).toBe(text)
+  await click(page, "Share source")
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text)
+  await click(page, "HTML")
+  await expect(rendered.getByRole("heading", { name: "Camera schedule" })).toBeVisible()
+  await shot(page, "html")
+  const html =
+    '<article><h2>Handover</h2><strong>East</strong><button>Draft</button><a href="guide.pdf">Guide</a></article>'
+  await src.fill(html)
+  await expect(rendered.locator("h2")).toHaveText("Handover")
+  await expect(rendered.locator("button,a[href]")).toHaveCount(0)
+  const file = await getFile(page, "Export filtered HTML")
+  expect(file).toContain("<strong>East</strong>")
+  expect(file).not.toMatch(/button|guide.pdf/)
+  await click(page, "Notes")
+  const field = page.getByRole("textbox", { name: "Field notes" })
+  await expect(field).toContainText("CAM-01")
+  await shot(page, "notes")
+  page.once("dialog", (d) => d.accept())
+  await click(page, "Clear note")
+  await field.fill("Port 08 กล้อง")
+  await field.press("Control+a")
+  await click(page, "Bold")
+  await expect(field.locator("b,strong")).toHaveText("Port 08 กล้อง")
+  await click(page, "Increase font size")
+  const note = await getFile(page, "Save to Device")
+  expect(note).toMatch(/<(b|strong)>Port 08 กล้อง/)
+  expect(note).toContain("17px")
+  await click(page, "Share Note")
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("Port 08 กล้อง")
+  await click(page, "Preview")
+  await expect(src).toHaveValue(html)
+  await click(page, "Markdown")
+  await expect(src).toHaveValue(text)
+  await click(page, "Notes")
+  await expect(field).toHaveText("Port 08 กล้อง")
+  await field.fill("")
+  await click(page, "Survey")
+  await click(page, "Notes")
+  await expect(field).toHaveText("")
+})
+
+test("automation simulation, configuration, duplicate, links and deletion", async ({ page }) => {
+  await click(page, "Automation")
+  await click(page, "Simulate")
+  await expect(page.getByRole("status")).toContainText(
+    "Incoming Event → Status Check → Normalize → Return 200 → Write Events → Notify Ops",
+  )
+  await shot(page, "simulation")
+  await click(page, "Close result")
+  await page.getByLabel("Node label").fill("Camera event")
+  await page.getByLabel("Placeholder only", { exact: false }).fill("sample")
+  await page.getByRole("tab", { name: "Variables" }).click()
+  await click(page, "Add")
+  await page.getByLabel("Variable name").last().fill("camera")
+  await page.getByLabel("Variable value").last().fill("CAM-01")
+  await shot(page, "variables")
+  const snapshot = async () => JSON.parse(await getFile(page, "Save workflow snapshot"))
+  const data = await snapshot()
+  expect(data.nodes[0].config).not.toHaveProperty("secret")
+  expect(data.nodes[0].variables[1]).toEqual({ name: "camera", value: "CAM-01" })
+  await page.getByRole("tab", { name: "Actions" }).click()
+  await click(page, "Duplicate node")
+  await expect(page.locator("[data-node]")).toHaveCount(7)
+  await page.getByLabel("Locate node").selectOption("n2")
+  await page.getByLabel("Output connector", { exact: false }).nth(1).click()
+  await page.getByLabel("Input connector", { exact: true }).nth(4).click()
+  expect((await snapshot()).edges).toHaveLength(7)
+  await page.getByLabel("Output connector", { exact: false }).nth(1).click()
+  await page.locator("[data-node]").getByRole("button", { name: "Delete node" }).click()
+  await expect(page.getByLabel("Input connector", { exact: true }).nth(1)).toBeDisabled()
+  const after = await snapshot()
+  expect(after.edges.every((e: { from: string; to: string }) => e.from !== "n2" && e.to !== "n2")).toBe(true)
+  await click(page, "Fit workflow")
+  await click(page, "Zoom in")
+  await click(page, "Toggle pan lock")
+  await expect(button(page, "Toggle pan lock")).toHaveAttribute("aria-pressed", "true")
+  page.once("dialog", (d) => d.accept())
+  await click(page, "Clear workflow")
+  await click(page, "Simulate")
+  await expect(page.getByRole("status")).toContainText("Add a trigger")
+  await page.getByRole("button", { name: /Manual Trigger/ }).click()
+  await expect(page.locator("[data-node]")).toHaveCount(1)
+  await click(page, "Simulate")
+  await expect(page.getByRole("status")).toContainText("Manual Trigger")
+})
+
+for (const width of [1440, 1280, 390, 320]) {
+  test("keyboard, rendering and WCAG checks at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : width === 1280 ? 760 : 844 })
+    await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" })
+    const audit = async () => {
+      const issues = await page.evaluate(async () => {
+        const engine = (window as typeof window & { axe: typeof import("axe-core") }).axe
+        const result = await engine.run(document, {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+        })
+        return result.violations.map((v) => [v.id, v.nodes.map((n) => n.target + " " + n.failureSummary)])
+      })
+      expect(issues).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+    await click(page, "Fit")
+    await audit()
+    if (width !== 1440) await shot(page, "survey-" + width)
+    if (width < 700) {
+      await button(page, "Equipment").focus()
+      await page.keyboard.press("Enter")
+      await page.keyboard.press("Tab")
+      const search = page.getByRole("searchbox")
+      await expect(search).toBeFocused()
+      await expect(search).toHaveCSS("outline-style", "solid")
+      await page.keyboard.press("Escape")
+      await expect(canvas(page)).toBeFocused()
+      for (let n = 0; n < 5; n++) await page.keyboard.press("+")
+      await shot(page, "zoom-" + width)
+      await click(page, "Fit")
+      await click(page, "Objects")
+      await page.getByRole("button", { name: /CAM-01/ }).click()
+      await page.getByLabel("Label", { exact: true }).fill("CAM-01 กล้องหน้าประตู")
+      await shot(page, "inspector-" + width)
+      await click(page, "Close panel")
+    }
+    await button(page, "2.5D").focus()
+    await page.keyboard.press("Enter")
+    await expect(button(page, "2.5D")).toHaveAttribute("aria-pressed", "true")
+    await audit()
+    if (width !== 1440) await shot(page, "angled-" + width)
+    await click(page, "2D")
+    await click(page, "Toggle theme")
+    await expect(page.locator("html")).toHaveClass(/dark/)
+    await audit()
+    if (width === 1440) await shot(page, "dark")
+    await click(page, "Toggle theme")
+    for (const name of ["Preview", "HTML", "Notes", "Automation"]) {
+      await click(page, name)
+      if (name === "Automation") await click(page, "Simulate")
+      if (name === "Preview" || name === "HTML")
+        await expect(page.getByRole("region", { name: "Rendered document" })).toBeVisible()
+      if (name === "Notes") await expect(page.getByLabel("Field notes")).toBeVisible()
+      await audit()
+      if (width === 390) await shot(page, name.toLowerCase() + "-390")
+    }
+  })
+}

@@ -9,8 +9,8 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-import {formatted} from "@/lib/formatting"
-import {download} from "@/lib/files"
+import { formatted } from "@/lib/formatting"
+import { download } from "@/lib/files"
 const INITIAL_MARKDOWN = `# East Annex / Handover
 
 **Level 01** · Camera schedule
@@ -55,8 +55,14 @@ export function PreviewView({
 
   const handleExport = () => {
     const ext = mode === "markdown" ? "md" : "html"
-    const source = mode==="html" ? '<!doctype html><meta charset="utf-8"><title>WatchDocs</title>'+formatted(value) : value
-    download(new Blob([source],{type:mode==="html"?"text/html":"text/markdown"}),"watchdocs-preview."+ext)
+    const source =
+      mode === "html"
+        ? '<!doctype html><meta charset="utf-8"><title>WatchDocs</title>' + formatted(value)
+        : value
+    download(
+      new Blob([source], { type: mode === "html" ? "text/html" : "text/markdown" }),
+      "watchdocs-preview." + ext,
+    )
     toast.success("Download requested")
   }
 
@@ -81,8 +87,14 @@ export function PreviewView({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card/60 px-3 py-2 backdrop-blur">
         <div className="modes">
-          <button aria-pressed={mode==="markdown"} onClick={()=>onModeChange("markdown")}><FileText/>Markdown</button>
-          <button aria-pressed={mode==="html"} onClick={()=>onModeChange("html")}><Code2/>HTML</button>
+          <button aria-pressed={mode === "markdown"} onClick={() => onModeChange("markdown")}>
+            <FileText />
+            Markdown
+          </button>
+          <button aria-pressed={mode === "html"} onClick={() => onModeChange("html")}>
+            <Code2 />
+            HTML
+          </button>
         </div>
         {/* Middle: font size */}
         <div className="mx-auto flex items-center gap-1 rounded-md border border-border bg-background/60 px-1 py-0.5">
@@ -111,7 +123,7 @@ export function PreviewView({
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="sm" className="h-8 gap-1.5" onClick={handleExport}>
             <Download className="h-3.5 w-3.5" />
-            {mode==="html"?"Export filtered HTML":"Export"}
+            {mode === "html" ? "Export filtered HTML" : "Export"}
           </Button>
           <Button size="sm" className="h-8 gap-1.5" onClick={handleShare}>
             <Share2 className="h-3.5 w-3.5" />
@@ -122,15 +134,17 @@ export function PreviewView({
 
       {/* Split panes */}
       <div className="min-h-0 flex-1">
-        <div className="hidden h-full md:block"><ResizablePanelGroup direction="horizontal">
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <EditorPane value={value} onChange={onChange} fontSize={fontSize} mode={mode} />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <PreviewPane content={value} mode={mode} fontSize={fontSize} />
-          </ResizablePanel>
-        </ResizablePanelGroup></div>
+        <div className="hidden h-full md:block">
+          <ResizablePanelGroup direction="horizontal">
+            <ResizablePanel defaultSize={50} minSize={25}>
+              <EditorPane value={value} onChange={onChange} fontSize={fontSize} mode={mode} />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50} minSize={25}>
+              <PreviewPane content={value} mode={mode} fontSize={fontSize} />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
 
         {/* Mobile: stacked */}
         <div className="flex h-full flex-col md:hidden">
@@ -164,11 +178,11 @@ function EditorPane({
           <Code2 className="h-3 w-3" />
           Editor · {mode}
         </div>
-        <span className="font-mono text-[10px] text-muted-foreground">
-          {value.length} chars
-        </span>
+        <span className="font-mono text-[10px] text-muted-foreground">{value.length} chars</span>
       </div>
-      <Textarea aria-label="Document source" maxLength={100000}
+      <Textarea
+        aria-label="Document source"
+        maxLength={100000}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
@@ -182,8 +196,16 @@ function EditorPane({
   )
 }
 
-function PreviewPane({ content, mode, fontSize }: { content: string; mode: "markdown" | "html"; fontSize: number }) {
-  const html=useMemo(()=>formatted(content,mode==="markdown"),[content,mode])
+function PreviewPane({
+  content,
+  mode,
+  fontSize,
+}: {
+  content: string
+  mode: "markdown" | "html"
+  fontSize: number
+}) {
+  const html = useMemo(() => formatted(content, mode === "markdown"), [content, mode])
   return (
     <div className="flex h-full flex-col bg-card/30">
       <div className="flex items-center gap-1.5 border-b border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -191,14 +213,17 @@ function PreviewPane({ content, mode, fontSize }: { content: string; mode: "mark
         Rendered · filtered HTML
       </div>
       <div tabIndex={0} role="region" aria-label="Rendered document" className="min-h-0 flex-1 overflow-auto">
-        <div
-          className="prose-preview break-words p-6"
-          style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
-        >
-          <div dangerouslySetInnerHTML={{__html:html}} onClick={event=>{
-            const link=(event.target as Element).closest("a")
-            if(link){event.preventDefault();if(link.href)window.open(link.href,"_blank","noopener,noreferrer")}
-          }}/>
+        <div className="prose-preview break-words p-6" style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}>
+          <div
+            dangerouslySetInnerHTML={{ __html: html }}
+            onClick={(event) => {
+              const link = (event.target as Element).closest("a")
+              if (link) {
+                event.preventDefault()
+                if (link.href) window.open(link.href, "_blank", "noopener,noreferrer")
+              }
+            }}
+          />
         </div>
       </div>
       <style jsx>{`
@@ -285,4 +310,3 @@ function PreviewPane({ content, mode, fontSize }: { content: string; mode: "mark
     </div>
   )
 }
-
