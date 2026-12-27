@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------
 # WatchDocs - docker compose stack
 # Service : watchdocs
-# Image   : watchdocs:1.0.0
+# Image   : watchdocs:2.0.0
 # Host    : watchdocs.example.com
 # Port    : 3355:3355
 # Network : watchdocs-net (external - shared across the ecosystem)
@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: Dockerfile
     # Tag the built image so it can be re-used, pushed, or pulled by name
-    image: watchdocs:1.0.0
+    image: watchdocs:2.0.0
     container_name: watchdocs
     hostname: watchdocs
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
     # Reverse-proxy hints - enable if Traefik is the active edge router
     labels:
       - "com.opensource-build.project=watchdocs"
-      - "com.opensource-build.version=1.0.0"
+      - "com.opensource-build.version=2.0.0"
       - "traefik.enable=true"
       - "traefik.http.routers.watchdocs.rule=Host(`watchdocs.example.com`)"
       - "traefik.http.routers.watchdocs.entrypoints=websecure"

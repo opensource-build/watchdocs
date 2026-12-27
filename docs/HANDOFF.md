@@ -1,6 +1,12 @@
 # Decision log and handoff
 
-- Gate 0. Verified main and captured the running baseline before edits. Keep Next, React, SVG, the existing icon library, shadcn and npm. Use file persistence so survey data can move between machines without a server or browser storage contract. Treat v0.0.2 as a development cycle only. Next step is the versioned project boundary.
+## WatchDocs v2.0.0
+
+The [root README](../README.md) is the feature tour. The [index](screenshots/README.md) links to original PNGs under `public/screenshots/`. The package and container tag use 2.0.0. Serialized survey versions remain 1.0 for legacy input and 2.0 for current files. This is a local candidate.
+
+## Earlier development checkpoints
+
+- Gate 0. Verified main and captured the running baseline before edits. Keep Next, React, SVG, the existing icon library, shadcn and npm. Use file persistence so survey data can move between machines without a server or browser storage contract. The first development cycle preceded the v2.0.0 version assignment.
 - Foundation checkpoint. The v2 schema and v1 migration use Zod. Clean-context browser comparison included decoded plan pixels, Thai text, geometry, viewport and opacity. A geometry test caught a missing separator in a quadratic path. Fixed and reran 19 unit cases. SVG validation includes decoded pixels and exact paths. Gate 1 stays open through negative-case retest.
 - Design checkpoint. Keep DOM controls and world coordinates, share one SVG scene between editing, oblique projection and the downloadable snapshot. Retain the equipment artwork. Desktop and phone captures reviewed. Independent first pass requested stronger keyboard focus handling, non-overlapping insertions, endpoint cleanup and mobile guidance. Recheck on next build.
 - Gates 1 and 2. Verified negative imports, migration, clean-profile equality, editing, read-only projection and rasterized SVG. Moving errors outside canvas layout stopped automatic fit from changing the viewport after an invalid import.
@@ -14,7 +20,7 @@
 
 ## Reproduce
 
-Repository `https://github.com/opensource-build/watchdocs.git`, branch candidate/watchdocs-v2-publication based on main at b4d255901e6ebff2a7326a06ca1008738379971f. Application and test sources correspond to c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. Later commits contain evidence, documentation and a timing driver fix.
+Repository `https://github.com/opensource-build/watchdocs.git`, branch candidate/watchdocs-v2-publication based on main at b4d255901e6ebff2a7326a06ca1008738379971f. Original gate evidence covers the application source at c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. Later commits contain the timing driver fix, documentation, v2.0.0 metadata and updated screenshot coverage.
 
 From a clean checkout, run `npm ci --ignore-scripts`. Use Node 24 and npm 11. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
 

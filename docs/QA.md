@@ -1,8 +1,18 @@
 # Verification log
 
+## WatchDocs v2.0.0
+
+The package, lockfile root, browser title and container metadata now use version 2.0.0. No dependency version or serialized survey version changed. The [feature tour](../README.md) and [image index](screenshots/README.md) point to the same set of 40 production captures in [public/screenshots](../public/screenshots/).
+
+[Command log](evidence/checks-v2.0.0.txt) from the local candidate with Node 24 and system Chromium. Type checking, lint, 20 Node tests, production build and 12 Playwright cases all exited 0. Capture mode used `CHROMIUM_PATH=/usr/bin/chromium WATCHDOCS_CAPTURE=1 npm run e2e`. The four browser widths cover 28 automated accessibility states. Module detection and terminal color warnings were non-fatal.
+
+- The new gallery test checks versioned filenames, nonempty image descriptions and one reference per file in each document. A separate local check decoded all 40 PNGs and compared the standalone server's responses to the original bytes. The rendered Markdown was checked with Marked and Chromium at 1280 and 390 pixels.
+- Added coverage for equipment search, finding the field note and region through Objects, cancelling a pending cable, numbering a checklist, inspecting workflow configuration and cancelling a pending workflow connection. An initial test placed the cursor in one list item and expected three to change. The corrected test selects the three lines before applying Numbered list and checking the HTML download.
+- The previous performance, advisory and reviewer results below are historical. The v2.0.0 documentation pass did not repeat those assessments. No container build, public release or deployment was performed.
+
 ## Gate 0 · Clean baseline
 
-GitHub opensource-build/watchdocs, main at b4d255901e6ebff2a7326a06ca1008738379971f, no local changes, no AGENTS.md. One App Router page at /, four client tools. No routes for database access or authentication. DEPLOYMENT.md describes proposed integration. The lock is npm v3 despite README's pnpm instructions. Package 1.0.0 stays unchanged.
+GitHub opensource-build/watchdocs, main at b4d255901e6ebff2a7326a06ca1008738379971f, no local changes, no AGENTS.md. One App Router page at /, four client tools. No routes for database access or authentication. DEPLOYMENT.md describes proposed integration. The lock is npm v3 despite README's pnpm instructions. The baseline package was 1.0.0.
 
 Linux x64, Node 24.22.3, npm 11.19.1, Next 16.2.0, Chromium 156.0.8078.79. npm ci --ignore-scripts --no-audit --no-fund exited 0 (314 installed, npm update notice). npm test exited 1 (missing script), npm run lint 127 (no ESLint), node_modules/.bin/tsc --noEmit 0. npm run build exited 0 but explicitly skipped types. Standalone server with public and static copies on loopback. Both npm audit --json and its --omit=dev variant exited 1. See [reports](evidence/).
 
@@ -18,9 +28,9 @@ Linux x64, Node 24.22.3, npm 11.19.1, Next 16.2.0, Chromium 156.0.8078.79. npm c
 |P1 technician|Typed automation graph, links, pan, zoom, variables, config, duplicate and delete. Save and Run only toasts.|Download a snapshot and show deterministic local simulation with error states.|
 |P1 maintainer|Missing test/lint setup and mismatched documentation.|Reproduce production checks, advisory disposition and docs from clean source.|
 
-## Candidate results
+## Earlier candidate results
 
-Clean checkout with the application source of c0cd6a8 on the candidate branch. Same Cloud machine and runtime versions as the baseline. Installed Next 16.5.3, Playwright 1.66.1, axe-core 4.14.1. Chromium was selected with CHROMIUM_PATH=/usr/bin/chromium. Set WATCHDOCS_CAPTURE=1 to reproduce the [31 screenshots](screenshots/README.md) and downloadable SVG evidence. The clean pass used WATCHDOCS_TEST_PORT=3361 on an unused loopback port. The test command starts the standalone production server. See [sanitized command output](evidence/checks.txt).
+Clean checkout with the application source of c0cd6a8 on the candidate branch. Same Cloud machine and runtime versions as the baseline. Installed Next 16.5.3, Playwright 1.66.1, axe-core 4.14.1. Chromium was selected with CHROMIUM_PATH=/usr/bin/chromium. The original capture pass produced 31 screenshots and the two SVG exports. See the [current image index](screenshots/README.md) for the v2.0.0 set. The clean pass used WATCHDOCS_TEST_PORT=3361 on an unused loopback port. The test command starts the standalone production server. See [sanitized command output](evidence/checks.txt).
 
 | Command | Exit | Observed result |
 | --- | --- | --- |

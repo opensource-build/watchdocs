@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Sarabun, Prompt } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { version } from "../package.json"
 import "./globals.css"
 
 const inter = Inter({
@@ -29,9 +30,9 @@ const prompt = Prompt({
 })
 
 export const metadata: Metadata = {
-  title: "WatchDocs — Productivity & Network Workspace",
+  title: `WatchDocs v${version} — Network survey workspace`,
   description:
-    "WatchDocs is a high-tech workspace for automation, document preview, fast notes, and network site survey diagrams.",
+    "Map equipment and cables on a floor plan, preview Markdown and HTML, take field notes and simulate workflows.",
   authors: [{ name: "opensource-build" }],
   icons: {
     icon: [

@@ -2,7 +2,7 @@
 
 # ---------------------------------------------------------------
 # WatchDocs - Multi-stage production image
-# Image:  watchdocs:1.0.0
+# Image:  watchdocs:2.0.0
 # Port:   3355
 # Output: Next.js standalone server
 # ---------------------------------------------------------------

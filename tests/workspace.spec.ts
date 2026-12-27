@@ -1,16 +1,17 @@
 import { test, expect, type Page } from "@playwright/test"
 import { readFile, writeFile } from "node:fs/promises"
+import { version } from "../package.json"
 import demo from "../public/east-annex.json"
 
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true })
 const click = async (p: Page, name: string) => button(p, name).click()
 const shot = async (p: Page, name: string) => {
   if (!process.env.WATCHDOCS_CAPTURE) return
-  if (!["save", "open", "export"].includes(name)) {
+  if (!["save", "open", "export", "notes-export", "workflow-export"].includes(name)) {
     await expect(p.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10000 })
   }
   await p.evaluate(() => document.fonts.ready)
-  await p.screenshot({ path: "docs/screenshots/" + name + ".png", animations: "disabled" })
+  await p.screenshot({ path: `public/screenshots/${name}-v${version}.png`, animations: "disabled" })
 }
 async function getFile(p: Page, name: string) {
   const [download] = await Promise.all([p.waitForEvent("download"), click(p, name)])
@@ -37,6 +38,7 @@ async function start(p: Page) {
     return r.abort()
   })
   await p.goto("/")
+  await expect(p).toHaveTitle(`WatchDocs v${version} — Network survey workspace`)
   await expect(p.locator("[data-device]")).toHaveCount(5)
   await expect(p.locator("output")).not.toHaveText("100%")
   await p.evaluate(() => document.fonts.ready)
@@ -224,6 +226,29 @@ test("rejects invalid projects atomically and accepts v1 and empty", async ({ pa
   await expect(page.getByText("Blank survey")).toBeVisible()
 })
 
+test("find equipment and inspect the survey annotations without changing connections", async ({ page }) => {
+  const search = page.getByRole("searchbox", { name: "Search equipment" })
+  await search.fill("security")
+  await expect(button(page, "PTZ Camera")).toBeVisible()
+  await expect(button(page, "Router")).toHaveCount(0)
+  await shot(page, "equipment-search")
+  await click(page, "Objects")
+  await page.getByRole("button", { name: /FIELD NOTE/ }).click()
+  await expect(page.getByRole("textbox", { name: "Note", exact: true })).toHaveValue(demo.textBoxes[0].content)
+  await shot(page, "plan-note")
+  await click(page, "Objects")
+  await page.getByRole("button", { name: /Controlled access/ }).click()
+  await expect(page.getByLabel("Region name")).toHaveValue(demo.regions[0].name)
+  await shot(page, "region")
+  await click(page, "Connect")
+  await page.getByLabel("Cable type").selectOption("fiber")
+  await page.locator("[data-device=sw]").click()
+  await expect(page.getByText("Choose destination")).toBeVisible()
+  await shot(page, "connect")
+  await page.keyboard.press("Escape")
+  expect((await save(page)).connections).toEqual(demo.connections)
+})
+
 test("create, wire, route, annotate, hide and recover equipment", async ({ page }) => {
   page.once("dialog", (d) => d.accept())
   await click(page, "New survey")
@@ -299,6 +324,15 @@ test("Markdown, HTML and notes keep separate drafts and export real content", as
   const field = page.getByRole("textbox", { name: "Field notes" })
   await expect(field).toContainText("CAM-01")
   await shot(page, "notes")
+  await field.locator("li").first().click()
+  await page.keyboard.press("Home")
+  await page.keyboard.press("Control+Shift+End")
+  await click(page, "Numbered list")
+  await expect(field.locator("ol li")).toHaveCount(3)
+  const checklist = await getFile(page, "Save to Device")
+  expect(checklist).toContain("<ol>")
+  await expect(page.getByText("HTML download requested").first()).toBeVisible()
+  await shot(page, "notes-export")
   page.once("dialog", (d) => d.accept())
   await click(page, "Clear note")
   await field.fill("Port 08 กล้อง")
@@ -325,6 +359,8 @@ test("Markdown, HTML and notes keep separate drafts and export real content", as
 
 test("automation simulation, configuration, duplicate, links and deletion", async ({ page }) => {
   await click(page, "Automation")
+  await expect(page.getByLabel("Node label")).toHaveValue("Incoming Event")
+  await shot(page, "workflow-config")
   await click(page, "Simulate")
   await expect(page.getByRole("status")).toContainText(
     "Incoming Event → Status Check → Normalize → Return 200 → Write Events → Notify Ops",
@@ -342,7 +378,14 @@ test("automation simulation, configuration, duplicate, links and deletion", asyn
   const data = await snapshot()
   expect(data.nodes[0].config).not.toHaveProperty("secret")
   expect(data.nodes[0].variables[1]).toEqual({ name: "camera", value: "CAM-01" })
+  await expect(page.getByText("Snapshot download requested").first()).toBeVisible()
+  await shot(page, "workflow-export")
   await page.getByRole("tab", { name: "Actions" }).click()
+  await page.getByLabel("Output connector", { exact: false }).first().click()
+  await expect(page.getByLabel("Input connector", { exact: true }).nth(1)).toBeEnabled()
+  await shot(page, "workflow-link")
+  await page.keyboard.press("Escape")
+  await expect(page.getByLabel("Input connector", { exact: true }).nth(1)).toBeDisabled()
   await click(page, "Duplicate node")
   await expect(page.locator("[data-node]")).toHaveCount(7)
   await page.getByLabel("Locate node").selectOption("n2")
@@ -362,6 +405,7 @@ test("automation simulation, configuration, duplicate, links and deletion", asyn
   await click(page, "Clear workflow")
   await click(page, "Simulate")
   await expect(page.getByRole("status")).toContainText("Add a trigger")
+  await shot(page, "workflow-empty")
   await page.getByRole("button", { name: /Manual Trigger/ }).click()
   await expect(page.locator("[data-node]")).toHaveCount(1)
   await click(page, "Simulate")

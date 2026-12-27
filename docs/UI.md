@@ -4,14 +4,14 @@ Three passes covered the main implementation, revalidation and a targeted focus 
 
 | Category | First → recheck | Evidence |
 | --- | --- | --- |
-| Visual hierarchy | 5 → 5 | [Survey](screenshots/editor.png) gives the plan most of the page. File actions sit above the tool strip. |
-| Layout and density | 4 → 4 | [Laptop survey](screenshots/survey-1280.png) and [workflow](screenshots/simulation.png). All six seed nodes fit at 1280 after correction. Summaries are small at fit zoom. |
-| Typography and Thai | 4 → 4 | [Markdown](screenshots/markdown.png) and [inspector](screenshots/inspector.png) show Thai shaping and Latin port codes. SVG and JSON checks retained the Unicode strings. |
-| Consistency | 4 → 4 | [Document](screenshots/html.png) and [drawing](screenshots/angled.png) use the same nav, mode buttons, accents and named actions. |
-| Task usability | 3 → 4 | [Objects](screenshots/objects.png) exposes concealed items. Locate node centered Notify Ops on desktop and phone. Editing, save and reopening were verified. |
-| Distinctiveness | 5 → 5 | [Angled survey](screenshots/angled.png) uses restrained equipment depth, a real plan and upright labels. The equipment symbols and plan carry the information. Subjective aesthetic judgment. |
-| Interaction states | 4 → 4 | [Empty](screenshots/empty.png), [import rejection](screenshots/import-error.png), [confirmation](screenshots/open.png), pressed modes, disabled SVG on blank and mobile read-only hints. |
-| Responsiveness | 3 → 4 | [Stacked editor](screenshots/preview-390.png), [phone overview](screenshots/survey-390.png), [zoomed detail](screenshots/zoom-390.png) and [narrow inspector](screenshots/inspector-320.png). Five zoom steps bring 390 px survey text to about 102% scale. |
+| Visual hierarchy | 5 → 5 | [Survey](../public/screenshots/editor-v2.0.0.png) gives the plan most of the page. File actions sit above the tool strip. |
+| Layout and density | 4 → 4 | [Laptop survey](../public/screenshots/survey-1280-v2.0.0.png) and [workflow](../public/screenshots/simulation-v2.0.0.png). All six seed nodes fit at 1280 after correction. Summaries are small at fit zoom. |
+| Typography and Thai | 4 → 4 | [Markdown](../public/screenshots/markdown-v2.0.0.png) and [inspector](../public/screenshots/inspector-v2.0.0.png) show Thai shaping and Latin port codes. SVG and JSON checks retained the Unicode strings. |
+| Consistency | 4 → 4 | [Document](../public/screenshots/html-v2.0.0.png) and [drawing](../public/screenshots/angled-v2.0.0.png) use the same nav, mode buttons, accents and named actions. |
+| Task usability | 3 → 4 | [Objects](../public/screenshots/objects-v2.0.0.png) exposes concealed items. Locate node centered Notify Ops on desktop and phone. Editing, save and reopening were verified. |
+| Distinctiveness | 5 → 5 | [Angled survey](../public/screenshots/angled-v2.0.0.png) uses restrained equipment depth, a real plan and upright labels. The equipment symbols and plan carry the information. Subjective aesthetic judgment. |
+| Interaction states | 4 → 4 | [Empty](../public/screenshots/empty-v2.0.0.png), [import rejection](../public/screenshots/import-error-v2.0.0.png), [confirmation](../public/screenshots/open-v2.0.0.png), pressed modes, disabled SVG on blank and mobile read-only hints. |
+| Responsiveness | 3 → 4 | [Stacked editor](../public/screenshots/preview-390-v2.0.0.png), [phone overview](../public/screenshots/survey-390-v2.0.0.png), [zoomed detail](../public/screenshots/zoom-390-v2.0.0.png) and [narrow inspector](../public/screenshots/inspector-320-v2.0.0.png). Five zoom steps bring 390 px survey text to about 102% scale. |
 | Accessibility | 3 → 4 | Mobile keyboard traversal, direct selection through Objects, 28 px effective workflow hit widths after locating a node and visible inset focus outlines. Tested representative WCAG A and AA rules as described below. |
 
 ## Corrections
