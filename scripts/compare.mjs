@@ -10,13 +10,13 @@ const rows = []
 for (let run = 1; run <= 5; run++) {
   for (const base of run % 2 ? [true, false] : [false, true]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-    const url = "http://127.0.0.1:" + (base ? 3356 : 3360)
+    const url = "http://127.0.0.1:" + (base ? 3356 : 3362)
     await page.route("**/*", (r) =>
       r
         .request()
         .url()
         .startsWith(url + "/")
-        ? r.continue_()
+        ? r.continue()
         : r.abort(),
     )
     await page.goto(url)
@@ -37,7 +37,7 @@ for (let run = 1; run <= 5; run++) {
     }
     const equipment = page.locator(base ? "[data-device=d2]" : "[data-device=sw]")
     const box = await equipment.boundingBox()
-    const x = box.x + 24,
+    const x = box.x + box.width / 2,
       y = box.y + 24
     await page.mouse.move(x, y)
     const clock = () => page.evaluate(() => globalThis.performance.now())
@@ -56,10 +56,12 @@ for (let run = 1; run <= 5; run++) {
     await page.mouse.up()
     const drag = (await painted()) - start
     const delta = (await equipment.boundingBox()).x - box.x
-    const zoom = page.locator(base ? '[title="Zoom in"]' : '[aria-label="Zoom in"]')
+    if(delta<30)throw Error("Pointer missed switch")
+    const zoom = page.locator(base ? 'button:visible:has(svg.lucide-zoom-in)' : '[aria-label="Zoom in"]')
     const begin = await clock()
-    await zoom.click()
+    await zoom.click({timeout:5000})
     const zoomTime = (await painted()) - begin
+    if ((await equipment.boundingBox()).width<=box.width)throw Error("Zoom did not enlarge equipment")
     rows.push({
       run,
       revision: base ? "baseline" : "candidate",

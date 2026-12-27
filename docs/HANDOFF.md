@@ -6,3 +6,44 @@
 - Gates 1 and 2. Verified negative imports, migration, clean-profile equality, editing, read-only projection and rasterized SVG. Moving errors outside canvas layout stopped automatic fit from changing the viewport after an invalid import.
 - Gate 3 review. Independent recheck met the nine-category threshold at 1440, 1280 and 390. Additional 320 px automation flagged Notes scroll focus. Added an explicit focusable region and moved actions outside the scrolling area. Retest with all four widths.
 - Gates 4 and 5 in progress. Fixed order traversal, dangling edges and export of the placeholder field. Added real Node and production Playwright tests. Both final advisory runs returned zero matches. Next step is the full clean install and capture pass.
+- Gate 3 completed. Independent reviewer repeated the phone panel and notes checks at 320 and 390 px. All nine scores met the threshold. The last focus correction removes a deferred callback that could steal focus from the next action.
+- Gate 4 completed. The application source at c0cd6a8 passed 19 model cases, 11 production browser scenarios and all configured static checks. The separate timing harness was corrected to verify actual movement and zoom and ran five paired samples.
+- Gate 5 completed. Reviewed package changes and published records, performed the limited tracked-tree check, reran both npm advisory commands and obtained a read-only recheck of the defensive changes.
+- Gate 6. Reviewed 31 production screenshots and the two downloaded SVGs. The screenshot driver waits for stale feedback to disappear and retains relevant Save, Open and SVG feedback.
+- Gate 7. Review the [gate decision](../RELEASE-READINESS.md) with the [test log](evidence/checks.txt) and [security scope](SECURITY.md). This candidate has no publication, deployment or remote changes.
+
+## Reproduce
+
+Repository `https://github.com/opensource-build/watchdocs.git`, branch candidate/watchdocs-v2-publication based on main at b4d255901e6ebff2a7326a06ca1008738379971f. Application and test sources correspond to c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. Later commits contain evidence, documentation and a timing driver fix.
+
+From a clean checkout, run `npm ci --ignore-scripts`. Use Node 24 and npm 11. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
+
+```sh
+npm run typecheck && npm run lint && npm test
+npm run build
+CHROMIUM_PATH=/usr/bin/chromium npm run e2e
+npm audit --json
+npm audit --omit=dev --json
+npm start
+```
+
+For bundled Chromium, use `npx playwright install chromium` after dependency installation, then omit CHROMIUM_PATH. The browser suite expects an unused port 3360. Only set WATCHDOCS_TEST_PORT for a controlled local build. The configured override permits reusing an existing server. WATCHDOCS_CAPTURE=1 regenerates the gallery and sample SVGs. Review any new captures before committing.
+
+Inspect changes from the baseline in this checkout.
+
+```sh
+git rev-parse HEAD
+git diff --stat b4d2559 HEAD
+git diff --name-status b4d2559 HEAD
+```
+
+## Map for maintainers
+
+- Page lifecycle and shared styling live in app. Tool components live in components/watchdocs. The drawing, catalog, inspector and library have their own modules under diagram. Shared toast hooks use a single implementation.
+- lib/project.ts owns project types and validation. Extend the migration tests before changing a serialized field. Keep lib/geometry.ts and the SVG renderer in agreement. Do not store a second graph for angled review.
+- lib/files.ts handles downloads and raster verification. lib/formatting.ts owns document filtering and lib/simulate.ts owns local traversal. Startup and timing helpers live in scripts.
+- The test matrix, baseline captures and final outputs are indexed in [QA](QA.md). The current source inventory can be regenerated with the Git commands above. No app-specific secrets or migrations are required.
+
+## Remaining work after this candidate
+
+Test on real touch devices, Safari and Firefox, verify assistive technology behavior and load-test larger field projects before widening support claims. Evaluate undo, multilanguage label collision handling and workflow import separately. No deployment work was authorized.

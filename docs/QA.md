@@ -17,3 +17,51 @@ Linux x64, Node 24.22.3, npm 11.19.1, Next 16.2.0, Chromium 156.0.8078.79. npm c
 |P1 field survey|Rich note formatting, fonts, lists, alignment, HTML download and share. Placeholder refers to absent Clear.|Verify typed Thai, formatting, sharing fallback and saved HTML.|
 |P1 technician|Typed automation graph, links, pan, zoom, variables, config, duplicate and delete. Save and Run only toasts.|Download a snapshot and show deterministic local simulation with error states.|
 |P1 maintainer|Missing test/lint setup and mismatched documentation.|Reproduce production checks, advisory disposition and docs from clean source.|
+
+## Candidate results
+
+Clean checkout with the application source of c0cd6a8 on the candidate branch. Same Cloud machine and runtime versions as the baseline. Installed Next 16.5.3, Playwright 1.66.1, axe-core 4.14.1. Chromium was selected with CHROMIUM_PATH=/usr/bin/chromium. Set WATCHDOCS_CAPTURE=1 to reproduce the [31 screenshots](screenshots/README.md) and downloadable SVG evidence. The clean pass used WATCHDOCS_TEST_PORT=3361 on an unused loopback port. The test command starts the standalone production server. See [sanitized command output](evidence/checks.txt).
+
+| Command | Exit | Observed result |
+| --- | --- | --- |
+| npm ci --ignore-scripts --no-audit --no-fund | 0 | 303 installed, 16 s |
+| npm run typecheck | 0 | Strict tsc --noEmit |
+| npm run lint | 0 | ESLint recommended JS and TypeScript, no warnings |
+| npm test | 0 | 19 passed, zero skipped, failed or cancelled |
+| npm run build | 0 | Type checking enabled, static / and framework not-found output |
+| npm run e2e | 0 | 11 scenarios passed, one worker, 54.5 s |
+| npm audit --json and npm audit --omit=dev --json | 0 each | [Advisory review](SECURITY.md) |
+
+Node warned about reparsing native TypeScript imports as ES modules. The Playwright worker and web server reported the inherited NO_COLOR/FORCE_COLOR conflict. Neither changed checks. The production tests fail on page exceptions, browser console errors or warnings, and attempted non-loopback network requests. No such events were observed in passing scenarios.
+
+### Workflow acceptance
+
+| Surface | Evidence and result |
+| --- | --- |
+| Model and component integration | Unit cases cover v1 defaults, empty and v2 files, 12 invalid boundaries, deletion, projection, line geometry, fit and simulation. Mounted components are exercised inside production Playwright tests, including inspector focus, labels, React state across navigation, and toolbar updates. |
+| Save and Open | Actual file chooser and download. Moved camera, entered more than one character, preserved focus, edited device notes, zoom and opacity. Imported downloaded UTF-8 bytes into another isolated context with no copied storage. Deep equality after resave, original image string, 900 × 600 decode and RGBA 50/77/97/255 at pixel 22,22. Reload after editing reverted to demo as documented. |
+| Invalid and legacy files | Unsupported version, missing collections, dangling IDs, duplicate IDs, unknown equipment, incorrect plan type or dimensions, over-limit bytes and malformed JSON. Checked current state after rejection and cancellation. Migrated v1 from the original exporter shape. Reopened an empty file and reattached PNG. |
+| Diagram editing | Added equipment without overlap, connected fiber, changed to curved, animated flow, placed region and multiline note, hid and recovered device, verified cascading removal. Additional checks cover lock, snap and grid toggles, pan movement, zoom and the Objects index. |
+| Projection and export | Verified switch center at 402.36, 201.24 and retained 2D state after angled zoom and attempted deletion. Parsed actual [flat](evidence/survey.svg) and [angled](evidence/angled.svg) downloads, checked image bytes, text, cable path, transform and five devices, decoded and counted nontransparent pixels. Ampersand encoding verified separately. |
+| Preview and Notes | GFM table, Thai, source edits, font size, mode retention, excluded markup, filtered HTML, Markdown source, formatted bold note and HTML download. Checked clipboard fallback for source and text, and an intentionally cleared draft after tool changes. Native OS share sheet not exercised. |
+| Simulation | Seeded six-step order, variables, label edit, snapshot contents, excluded placeholder, duplicate, link creation and deletion during linking. Checked empty graph, new trigger, pan lock and Fit. Unit cases cover cycles, disconnected nodes and missing endpoints. |
+| Access and layout | Four viewport scenarios, 1440×900, 1280×760, 390×844 and 320×844. 28 axe state checks, zero violations in the selected tags. Manual review and remaining limitations in [UI review](UI.md). |
+
+### Failed runs and corrective actions
+
+Initial tests caught a missing quadratic coordinate separator and viewport drift on import errors. Early browser runs also selected a framework alert, a hidden document pane, two Delete controls or a toolbar button sharing a field name. Locators now target the relevant visible roles. Replacing the entire rich-text sample inherited heading formatting, so the explicit Clear note action starts with an unformatted document. A first clean run stopped at lint for missing browser globals in the timing script. Qualified these globals. At 320 px the Notes scroll region needed keyboard focus. The first capture run then exposed late focus restoration after closing a panel at both phone widths. Fixed that race in the layout commit. The final clean suite above includes the corrections. No skipped failures or snapshot auto-approval.
+
+### Local performance observations
+
+Five alternating pairs in fresh Chromium contexts at 1440×900, no throttling. [Raw measurements](evidence/performance.json) and [driver](../scripts/compare.mjs). Initial load measures navigation loadEventEnd and resource transfer sizes after fonts and 400 ms. Both diagrams use the East Annex plan, five devices and four links. The baseline cannot import the fixture, so it uses its original equipment positions with the same PNG uploaded. The candidate includes the additional region and note. The baseline starts on Automation and the candidate on Survey. These are workflow comparisons, not an identical render benchmark.
+
+| Median | Baseline | Candidate |
+| --- | ---: | ---: |
+| Initial load | 408 ms | 369 ms |
+| Resource transfer excluding main document | 1,503,198 B | 1,378,631 B |
+| Switch drag, 12 pointer steps | 583 ms | 250 ms |
+| Zoom in | 93 ms | 59 ms |
+
+The driver waits two animation frames after input and includes Playwright overhead. An initial driver called a Python API from JS, selected a hidden baseline button and later missed the switch by using the label edge. Discarded those runs. The final driver targets the visible control, centers the pointer and asserts movement and increased size. All candidate drags moved 68 px, baseline 57 px with snap and transition. The new page defers secondary tools and removes transitions on dragged equipment. No clear regression here. Small samples, differing layouts and shared Cloud scheduling preclude a general speed claim.
+
+To reproduce, serve the baseline standalone output with public and .next/static copied into it at 127.0.0.1 port 3356 and the candidate with PORT=3362 npm start. Run CHROMIUM_PATH=/usr/bin/chromium node scripts/compare.mjs in the candidate directory. Only use loopback for these tests.
