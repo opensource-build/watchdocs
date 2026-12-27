@@ -20,11 +20,11 @@ for (let run = 1; run <= 5; run++) {
         : r.abort(),
     )
     await page.goto(url)
-    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(() => globalThis.document.fonts.ready)
     await page.waitForTimeout(400)
     const load = await page.evaluate(() => [
-      performance.getEntriesByType("navigation")[0].loadEventEnd,
-      performance.getEntriesByType("resource").reduce((n, r) => n + r.transferSize, 0),
+      globalThis.performance.getEntriesByType("navigation")[0].loadEventEnd,
+      globalThis.performance.getEntriesByType("resource").reduce((n, r) => n + r.transferSize, 0),
     ])
     if (base) {
       await page.getByRole("button", { name: "Playground Diagram", exact: true }).click()
@@ -42,12 +42,12 @@ for (let run = 1; run <= 5; run++) {
     const x = box.x + 24,
       y = box.y + 24
     await page.mouse.move(x, y)
-    const clock = () => page.evaluate(() => performance.now())
+    const clock = () => page.evaluate(() => globalThis.performance.now())
     const painted = () =>
       page.evaluate(
         () =>
           new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now()))),
+            globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(() => resolve(globalThis.performance.now()))),
           ),
       )
     const start = await clock()
