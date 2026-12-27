@@ -3,70 +3,41 @@
 import { useMemo, useState } from "react"
 import { Code2, Download, Eye, FileText, Minus, Plus, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
+
 import { Textarea } from "@/components/ui/textarea"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
-import ReactMarkdown from 'react-markdown'
-import rehypeRaw from 'rehype-raw'
-import remarkGfm from 'remark-gfm'
-const INITIAL_MARKDOWN = `<div align="center">
+import {formatted} from "@/lib/formatting"
+import {download} from "@/lib/files"
+const INITIAL_MARKDOWN = `# East Annex / Handover
 
-<!-- Organization Logo -->
-<img src="/uploads/watchdocs.png" width="240" alt="WatchDocs logo">
+**Level 01** · Camera schedule
 
-<!-- Typing Animation -->
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=26&duration=3000&pause=1000&color=B03A2E&center=true&vCenter=true&width=820&lines=👋+WatchDocs+%E2%80%94+Engineer+Workspace;Automation+%E2%80%A2+Preview+%E2%80%A2+Notes+%E2%80%A2+Diagram;Site+Survey+Tooling+for+Network+%26+CCTV" alt="WatchDocs banner"/></a>
+| Device | Port | Location |
+| --- | --- | --- |
+| CAM-01 | P08 | กล้องหน้าประตู |
+| CAM-02 | P09 | Meeting room |
+| AP-01 | P10 | Studio |
 
-<br>
+## Commissioning
+1. Label both ends of each cable.
+2. Verify the PoE budget at SW-01.
+3. Confirm the recording schedule.
 
-<p>
-  <img src="https://img.shields.io/badge/Version-1.0.0-B03A2E?style=for-the-badge&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/badge/Status-Production-4CAF50?style=for-the-badge&labelColor=1a1a1a" />
-  <img src="https://img.shields.io/badge/Stack-Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Runtime-Node_20-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Container-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-</p>
+> Leave a 2 m service loop above reception.`
 
-<p>
-  <img src="https://img.shields.io/badge/Field-IT_Infrastructure_%26_Network-00B4D8?style=flat-square&labelColor=1a1a1a" />
-  <a href="https://github.com/opensource-build"><img src="https://img.shields.io/badge/Org-opensource--build-181717?style=flat-square&logo=github&logoColor=white" /></a>
-</p>
-
-</div>
-
----
-
-## Clean this canvas for using Your Markdown Preview ....`
-
-const INITIAL_HTML = `<div style="font-family: 'Courier New', Courier, monospace; background-color: #0a0a0a; color: #e5e5e5; padding: 2rem; border-radius: 12px; border: 1px solid #262626; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.15);">
-  <h1 style="color: #dc2626; border-bottom: 2px solid #dc2626; padding-bottom: 10px; text-transform: uppercase;">⚡ WatchDocs HTML Engine</h1>
-  <p style="font-size: 1.1rem; color: #a3a3a3;">Welcome to the WatchDocs live rendering environment. Engineered specifically for Network Admins & Developers.</p>
-
-  <div style="background-color: #171717; padding: 1rem; border-left: 4px solid #dc2626; margin: 1.5rem 0; border-radius: 0 8px 8px 0;">
-    <strong style="color: #fff;">System Status:</strong> <span style="color: #22c55e;">Online</span><br>
-    <strong style="color: #fff;">Core Module:</strong> Real-time UI/UX Parsing
-  </div>
-
-  <h3 style="color: #fff;">Quick Actions:</h3>
-  <ul style="color: #d4d4d4; line-height: 1.8;">
-    <li>Test custom UI components & Network Dashboards.</li>
-    <li>Draft email templates or automated system reports.</li>
-    <li>Preview raw HTML exports directly from NVR/Router logs.</li>
-  </ul>
-
-  <button style="padding: 12px 24px; font-weight: bold; font-family: monospace; letter-spacing: 1px; background-color: #dc2626; color: #fff; border: none; border-radius: 6px; cursor: pointer; margin-top: 15px; box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);">
-    RUN SYSTEM DIAGNOSTIC
-  </button>
-
-  <hr style="border: 0; border-top: 1px dashed #404040; margin: 2rem 0;">
-
-  <p style="color: #ef4444; font-style: italic; font-weight: bold;">
-    🚀 ACTION REQUIRED: To start your actual workspace, click "Clear Canvas" or delete this placeholder code. Let's get to work!
-  </p>
-</div>`
+const INITIAL_HTML = `<article>
+  <h1>Camera schedule</h1>
+  <p>East Annex · Level 01</p>
+  <hr>
+  <h2>CAM-01 · กล้องหน้าประตู</h2>
+  <p>Switch <strong>SW-01</strong> / P08</p>
+  <h2>CAM-02 · Meeting room</h2>
+  <p>Switch <strong>SW-01</strong> / P09</p>
+  <blockquote>Confirm coverage before sign-off.</blockquote>
+</article>`
 
 export function PreviewView({
   mode,
@@ -84,14 +55,9 @@ export function PreviewView({
 
   const handleExport = () => {
     const ext = mode === "markdown" ? "md" : "html"
-    const blob = new Blob([value], { type: "text/plain;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `watchdocs-preview.${ext}`
-    a.click()
-    URL.revokeObjectURL(url)
-    toast.success(`Exported as .${ext}`)
+    const source = mode==="html" ? '<!doctype html><meta charset="utf-8"><title>WatchDocs</title>'+formatted(value) : value
+    download(new Blob([source],{type:mode==="html"?"text/html":"text/markdown"}),"watchdocs-preview."+ext)
+    toast.success("Download requested")
   }
 
   const handleShare = async () => {
@@ -99,7 +65,7 @@ export function PreviewView({
       if (navigator.share) {
         await navigator.share({
           title: "WatchDocs Preview",
-          text: value.slice(0, 500),
+          text: value,
         })
       } else {
         await navigator.clipboard.writeText(value)
@@ -114,19 +80,10 @@ export function PreviewView({
     <div className="flex h-full w-full flex-col">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card/60 px-3 py-2 backdrop-blur">
-        <Tabs value={mode} onValueChange={(v) => onModeChange(v as "markdown" | "html")}>
-          <TabsList className="h-8">
-            <TabsTrigger value="markdown" className="gap-1.5 text-xs">
-              <FileText className="h-3.5 w-3.5" />
-              Markdown
-            </TabsTrigger>
-            <TabsTrigger value="html" className="gap-1.5 text-xs">
-              <Code2 className="h-3.5 w-3.5" />
-              HTML
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-
+        <div className="modes">
+          <button aria-pressed={mode==="markdown"} onClick={()=>onModeChange("markdown")}><FileText/>Markdown</button>
+          <button aria-pressed={mode==="html"} onClick={()=>onModeChange("html")}><Code2/>HTML</button>
+        </div>
         {/* Middle: font size */}
         <div className="mx-auto flex items-center gap-1 rounded-md border border-border bg-background/60 px-1 py-0.5">
           <Button
@@ -154,18 +111,18 @@ export function PreviewView({
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="sm" className="h-8 gap-1.5" onClick={handleExport}>
             <Download className="h-3.5 w-3.5" />
-            Export
+            {mode==="html"?"Export filtered HTML":"Export"}
           </Button>
           <Button size="sm" className="h-8 gap-1.5" onClick={handleShare}>
             <Share2 className="h-3.5 w-3.5" />
-            Share
+            Share source
           </Button>
         </div>
       </div>
 
       {/* Split panes */}
       <div className="min-h-0 flex-1">
-        <ResizablePanelGroup direction="horizontal" className="hidden h-full md:flex">
+        <div className="hidden h-full md:block"><ResizablePanelGroup direction="horizontal">
           <ResizablePanel defaultSize={50} minSize={25}>
             <EditorPane value={value} onChange={onChange} fontSize={fontSize} mode={mode} />
           </ResizablePanel>
@@ -173,7 +130,7 @@ export function PreviewView({
           <ResizablePanel defaultSize={50} minSize={25}>
             <PreviewPane content={value} mode={mode} fontSize={fontSize} />
           </ResizablePanel>
-        </ResizablePanelGroup>
+        </ResizablePanelGroup></div>
 
         {/* Mobile: stacked */}
         <div className="flex h-full flex-col md:hidden">
@@ -211,7 +168,7 @@ function EditorPane({
           {value.length} chars
         </span>
       </div>
-      <Textarea
+      <Textarea aria-label="Document source" maxLength={100000}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn(
@@ -226,26 +183,24 @@ function EditorPane({
 }
 
 function PreviewPane({ content, mode, fontSize }: { content: string; mode: "markdown" | "html"; fontSize: number }) {
+  const html=useMemo(()=>formatted(content,mode==="markdown"),[content,mode])
   return (
     <div className="flex h-full flex-col bg-card/30">
       <div className="flex items-center gap-1.5 border-b border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
         <Eye className="h-3 w-3" />
-        Rendered
+        Rendered · filtered HTML
       </div>
-      <ScrollArea className="min-h-0 flex-1">
+      <div tabIndex={0} role="region" aria-label="Rendered document" className="min-h-0 flex-1 overflow-auto">
         <div
-          className="prose-preview px-4 py-4"
+          className="prose-preview break-words p-6"
           style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
         >
-          {mode === "markdown" ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-              {content}
-            </ReactMarkdown>
-          ) : (
-            <div dangerouslySetInnerHTML={{ __html: content }} />
-          )}
+          <div dangerouslySetInnerHTML={{__html:html}} onClick={event=>{
+            const link=(event.target as Element).closest("a")
+            if(link){event.preventDefault();if(link.href)window.open(link.href,"_blank","noopener,noreferrer")}
+          }}/>
         </div>
-      </ScrollArea>
+      </div>
       <style jsx>{`
         .prose-preview :global(h1) {
           font-size: 1.6em;

@@ -1,3 +1,5 @@
 # Decision log and handoff
 
 - Gate 0. Verified main and captured the running baseline before edits. Keep Next, React, SVG, the existing icon library, shadcn and npm. Use file persistence so survey data can move between machines without a server or browser storage contract. Treat v0.0.2 as a development cycle only. Next step is the versioned project boundary.
+- Foundation checkpoint. The v2 schema and v1 migration use Zod. Clean-context browser comparison included decoded plan pixels, Thai text, geometry, viewport and opacity. A geometry test caught a missing separator in a quadratic path. Fixed and reran 19 unit cases. SVG validation includes decoded pixels and exact paths. Gate 1 stays open through negative-case retest.
+- Design checkpoint. Keep DOM controls and world coordinates, share one SVG scene between editing, oblique projection and the downloadable snapshot. Retain the equipment artwork. Desktop and phone captures reviewed. Independent first pass requested stronger keyboard focus handling, non-overlapping insertions, endpoint cleanup and mobile guidance. Recheck on next build.

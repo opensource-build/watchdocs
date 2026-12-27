@@ -57,6 +57,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {simulate} from "@/lib/simulate"
+import {download} from "@/lib/files"
 import { toast } from "sonner"
 
 /* ------------------------------------------------------------------ */
@@ -129,7 +131,7 @@ type NodeConfig = Record<string, string>
 
 const DEFAULT_CONFIG: Record<NodeType, NodeConfig> = {
   http: { method: "POST", url: "https://api.example.com/events", timeout: "30", auth: "bearer" },
-  webhook: { path: "/hooks/incoming", method: "POST", secret: "whsec_***" },
+  webhook: { path: "/hooks/incoming", method: "POST", secret: "" },
   schedule: { cron: "*/15 * * * *", timezone: "UTC" },
   manual: { name: "Manual run" },
   script: { language: "javascript", code: "return { ok: true, payload: $input }" },
@@ -163,7 +165,7 @@ interface Edge {
   to: string
 }
 
-const NODE_W = 240
+const NODE_W = 196
 const NODE_H = 84
 
 /* ------------------------------------------------------------------ */
@@ -174,8 +176,8 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n1",
     type: "webhook",
-    x: 60,
-    y: 120,
+    x: 32,
+    y: 146,
     label: "Incoming Event",
     config: { ...DEFAULT_CONFIG.webhook },
     variables: [{ name: "payload", value: "$body" }],
@@ -183,7 +185,7 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n2",
     type: "condition",
-    x: 380,
+    x: 279,
     y: 60,
     label: "Status Check",
     config: { variable: "$payload.status", operator: "equals", value: "ok" },
@@ -192,7 +194,7 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n3",
     type: "script",
-    x: 380,
+    x: 279,
     y: 240,
     label: "Normalize",
     config: { language: "javascript", code: "return { id: $payload.id, ts: Date.now() }" },
@@ -201,7 +203,7 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n4",
     type: "response",
-    x: 720,
+    x: 526,
     y: 60,
     label: "Return 200",
     config: { status: "200", contentType: "application/json", body: '{ "accepted": true }' },
@@ -210,7 +212,7 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n5",
     type: "database",
-    x: 720,
+    x: 526,
     y: 240,
     label: "Write Events",
     config: { connection: "primary", table: "events", operation: "insert" },
@@ -219,7 +221,7 @@ const SEED_NODES: CanvasNode[] = [
   {
     id: "n6",
     type: "share",
-    x: 1040,
+    x: 773,
     y: 150,
     label: "Notify Ops",
     config: { channel: "#ops", message: "Event {id} processed" },
@@ -240,13 +242,15 @@ const SEED_EDGES: Edge[] = [
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 
-export function AutomationPlayground() {
+export function AutomationPlayground({onEdit}:{onEdit:()=>void}) {
+ const [result,setResult]=useState<ReturnType<typeof simulate>|null>(null)
+ const [palette,setPalette]=useState(false)
   const [nodes, setNodes] = useState<CanvasNode[]>(SEED_NODES)
   const [edges, setEdges] = useState<Edge[]>(SEED_EDGES)
   const [selectedId, setSelectedId] = useState<string | null>("n1")
-  const [zoom, setZoom] = useState(100)
+  const [zoom, setZoom] = useState(85)
   const [panLocked, setPanLocked] = useState(false)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [pan, setPan] = useState({ x: 12, y: 95 })
   const [linkingFrom, setLinkingFrom] = useState<string | null>(null)
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
@@ -274,7 +278,7 @@ export function AutomationPlayground() {
       }
       setNodes((prev) => [...prev, node])
       setSelectedId(id)
-      setInspectorOpen(true)
+      setPalette(false);setInspectorOpen(window.innerWidth<1024)
       toast.success(`${def.label} added`)
     },
     [pan.x, pan.y, scale],
@@ -293,6 +297,7 @@ export function AutomationPlayground() {
   }, [])
 
   const deleteNode = useCallback((id: string) => {
+    setLinkingFrom(current=>current===id?null:current)
     setNodes((prev) => prev.filter((n) => n.id !== id))
     setEdges((prev) => prev.filter((e) => e.from !== id && e.to !== id))
     setSelectedId(null)
@@ -319,7 +324,7 @@ export function AutomationPlayground() {
 
   const finishLinking = useCallback(
     (toId: string) => {
-      if (!linkingFrom || linkingFrom === toId) {
+      if (!linkingFrom || linkingFrom === toId || !nodes.some(n=>n.id===linkingFrom) || !nodes.some(n=>n.id===toId)) {
         setLinkingFrom(null)
         return
       }
@@ -330,7 +335,7 @@ export function AutomationPlayground() {
       }
       setLinkingFrom(null)
     },
-    [edges, linkingFrom],
+    [edges, linkingFrom,nodes],
   )
 
   /* ---------- Node drag (pointer events, mouse + touch) ---------- */
@@ -369,11 +374,7 @@ export function AutomationPlayground() {
 
   const onNodePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     dragState.current = null
-    try {
-      ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
-    } catch {
-      /* noop */
-    }
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
   }
 
   /* ---------- Canvas pan drag ---------- */
@@ -403,17 +404,14 @@ export function AutomationPlayground() {
 
   const onCanvasPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     panState.current = null
-    try {
-      ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
-    } catch {
-      /* noop */
-    }
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
   }
 
   /* ---------- Keyboard: delete selected ---------- */
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if(e.key==="Escape")setLinkingFrom(null)
       if ((e.key === "Delete" || e.key === "Backspace") && selectedId) {
         const target = e.target as HTMLElement
         if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
@@ -426,23 +424,52 @@ export function AutomationPlayground() {
     return () => window.removeEventListener("keydown", onKey)
   }, [selectedId, deleteNode])
 
-  /* ---------- Auto-open inspector on selection (mobile) ---------- */
-
-  useEffect(() => {
-    if (selectedId && typeof window !== "undefined" && window.innerWidth < 1024) {
-      setInspectorOpen(true)
-    }
-  }, [selectedId])
+  useEffect(()=>{
+    if(nodes!==SEED_NODES||edges!==SEED_EDGES)onEdit()
+    setResult(null)
+  },[nodes,edges,onEdit])
 
   const resetView = () => {
-    setZoom(100)
-    setPan({ x: 0, y: 0 })
+    const el=viewportRef.current
+    if(!el||!nodes.length)return
+    const x=Math.min(...nodes.map(n=>n.x)),y=Math.min(...nodes.map(n=>n.y))
+    const w=Math.max(...nodes.map(n=>n.x))-x+NODE_W,h=Math.max(...nodes.map(n=>n.y))-y+NODE_H
+    const z=Math.max(.1,Math.min(1,(el.clientWidth-72)/w,(el.clientHeight-200)/h))
+    setZoom(Math.floor(z*100))
+    setPan({x:32-x*z,y:126-y*z})
   }
 
-  const runWorkflow = () => toast.success(`Test run queued · ${nodes.length} nodes · ${edges.length} edges`)
-  const saveWorkflow = () =>
-    toast.success("Workflow saved", { description: `${nodes.length} nodes · ${edges.length} edges` })
+  const focusNode=(id:string)=>{
+    const n=nodes.find(node=>node.id===id),el=viewportRef.current
+    if(!n||!el)return
+    if(linkingFrom){finishLinking(id);return}
+    setSelectedId(id)
+    setZoom(100)
+    setPan({x:(el.clientWidth-NODE_W)/2-n.x,y:(el.clientHeight-NODE_H)/2-n.y})
+    if(window.innerWidth<1024)setInspectorOpen(true)
+  }
+  useEffect(()=>{
+    const el=viewportRef.current!
+    if(nodes!==SEED_NODES)return
+    const adapt=()=>{
+      if(el.clientWidth>0){
+        const z=el.clientWidth<650?100:Math.min(100,Math.floor((el.clientWidth-40)/970*100))
+        setZoom(z)
+        setPan({x:12,y:95})
+      }
+    }
+    const observer=new ResizeObserver(adapt)
+    observer.observe(el)
+    return ()=>observer.disconnect()
+  },[nodes])
+  const runWorkflow = () => setResult(simulate(nodes,edges))
+  const saveWorkflow = () => {
+    download(new Blob([JSON.stringify({nodes,edges},(key,value)=>key==="secret"?undefined:value,2)],{type:"application/json"}),"workflow.json")
+    toast.success("Snapshot download requested")
+  }
   const clearCanvas = () => {
+    if(!confirm("Clear all workflow nodes?"))return
+    setLinkingFrom(null)
     setNodes([])
     setEdges([])
     setSelectedId(null)
@@ -464,14 +491,14 @@ export function AutomationPlayground() {
         <div className="absolute left-3 right-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {/* Mobile palette */}
-            <Sheet>
+            <Sheet open={palette} onOpenChange={setPalette}>
               <SheetTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 gap-1.5 md:hidden">
                   <PlugZap className="h-4 w-4" />
                   Nodes
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[85vw] max-w-[300px] p-0">
+              <SheetContent aria-describedby={undefined} side="left" className="w-[85vw] max-w-[300px] p-0">
                 <SheetHeader className="px-4 pt-4">
                   <SheetTitle className="font-mono">Node Palette</SheetTitle>
                 </SheetHeader>
@@ -479,37 +506,34 @@ export function AutomationPlayground() {
               </SheetContent>
             </Sheet>
 
-            <Badge variant="outline" className="gap-1.5 border-primary/40 bg-primary/10 text-primary">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-              Live Workflow
-            </Badge>
-            <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
-              {nodes.length} nodes · {edges.length} edges
-            </span>
+            <select className="h-8 max-w-[152px] rounded border bg-card px-2 text-xs" aria-label="Locate node" value="" onChange={e=>focusNode(e.target.value)}>
+             <option disabled value="">{linkingFrom?"Connect to…":"Locate node"}</option>
+             {nodes.map(n=><option key={n.id} value={n.id}>{n.label||n.type}</option>)}
+            </select>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-red-500 hover:bg-red-500/10 hover:text-red-600" onClick={clearCanvas}>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-red-800 dark:text-red-300 hover:bg-red-500/10" aria-label="Clear workflow" onClick={clearCanvas}>
               <Trash2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Clear</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-8 gap-1.5" onClick={saveWorkflow}>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5" aria-label="Save workflow snapshot" onClick={saveWorkflow}>
               <Save className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Save</span>
             </Button>
             <Button size="sm" className="h-8 gap-1.5" onClick={runWorkflow}>
               <Play className="h-3.5 w-3.5" />
-              Run
+              Simulate
             </Button>
             {/* Mobile inspector toggle */}
             <Sheet open={inspectorOpen} onOpenChange={setInspectorOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 gap-1.5 lg:hidden">
+                <Button variant="outline" size="sm" className="h-8 gap-1.5 lg:hidden" aria-label="Inspect">
                   <Settings2 className="h-4 w-4" />
                   <span className="hidden sm:inline">Inspect</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[92vw] max-w-[380px] p-0 sm:w-[380px]">
+              <SheetContent aria-describedby={undefined} side="right" className="w-[92vw] max-w-[380px] p-0 sm:w-[380px]">
                 <SheetHeader className="px-4 pt-4">
                   <SheetTitle className="font-mono">Inspector</SheetTitle>
                 </SheetHeader>
@@ -520,13 +544,19 @@ export function AutomationPlayground() {
                   onVariablesChange={(vars) => selected && updateNode(selected.id, { variables: vars })}
                   onDelete={() => selected && deleteNode(selected.id)}
                   onDuplicate={() => selected && duplicateNode(selected.id)}
-                  onStartLink={() => selected && startLinking(selected.id)}
+                  onStartLink={() => {if(selected)startLinking(selected.id);setInspectorOpen(false)}}
                 />
               </SheetContent>
             </Sheet>
           </div>
         </div>
 
+        {result&&<div role="status" className="absolute inset-x-3 bottom-5 z-10 mr-16 max-h-[42%] overflow-auto rounded-md border bg-card p-4 text-sm shadow-sm">
+          <strong>Simulation · graph order only</strong>
+          <Button variant="ghost" size="icon-sm" className="float-right" aria-label="Close result" onClick={()=>setResult(null)}><X/></Button>
+          <p className="mb-2 text-xs text-muted-foreground">No requests, scripts or writes. All branches included.</p>
+          {result.error??result.steps?.join(" → ")}
+        </div>}
         {/* Canvas viewport */}
         <div
           ref={viewportRef}
@@ -552,9 +582,9 @@ export function AutomationPlayground() {
             className="absolute left-0 top-0 origin-top-left"
             style={{
               transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
-              width: 2400,
+              "--hit": Math.max(28,26/scale)+"px",width: 2400,
               height: 1600,
-            }}
+            } as React.CSSProperties}
           >
             {/* Edges */}
             <svg
@@ -642,14 +672,14 @@ export function AutomationPlayground() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setZoom((z) => Math.max(40, z - 10))}
+            onClick={() => setZoom((z) => Math.max(10, z - 10))}
             aria-label="Zoom out"
             className="h-9 w-9"
           >
             <ZoomOut className="h-4 w-4" />
           </Button>
           <Separator />
-          <Button variant="ghost" size="icon" onClick={resetView} aria-label="Reset view" className="h-9 w-9">
+          <Button variant="ghost" size="icon" onClick={resetView} aria-label="Fit workflow" title="Fit workflow" className="h-9 w-9">
             <MousePointer2 className="h-4 w-4" />
           </Button>
           <Separator />
@@ -666,9 +696,9 @@ export function AutomationPlayground() {
         </div>
 
         {/* Hint */}
-        <div className="pointer-events-none absolute bottom-4 left-4 hidden items-center gap-2 rounded-md border border-border bg-card/80 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground backdrop-blur md:flex">
+        <div className="pointer-events-none absolute bottom-4 left-4 hidden items-center gap-2 rounded-md border border-border bg-card/80 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground backdrop-blur xl:flex">
           <HandMetal className="h-3 w-3" />
-          Drag to pan · Tap to select · Hold output dot to link
+          Drag to pan · Tap to select · Output → input to link
         </div>
       </div>
 
@@ -732,7 +762,7 @@ export function AutomationPlayground() {
                 onVariablesChange={(vars) => selected && updateNode(selected.id, { variables: vars })}
                 onDelete={() => selected && deleteNode(selected.id)}
                 onDuplicate={() => selected && duplicateNode(selected.id)}
-                onStartLink={() => selected && startLinking(selected.id)}
+                onStartLink={() => {if(selected)startLinking(selected.id);setInspectorOpen(false)}}
               />
             </div>
           </div>
@@ -808,7 +838,7 @@ function PaletteContent({ onAdd }: { onAdd: (def: PaletteItemDef) => void }) {
             Tip
           </div>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            Select a node to edit its variables and action. Drag the red output dot to wire nodes together.
+            Select a node to edit its variables and action. Choose an output, then another node’s input. Use sample values only.
           </p>
         </div>
       </div>
@@ -853,7 +883,7 @@ function NodeCard({
     <div
       data-node
       className={cn(
-        "absolute flex items-center gap-3 rounded-lg border bg-card/95 p-3 shadow-md backdrop-blur transition-shadow",
+        "absolute flex items-center gap-2 rounded-lg border bg-card/95 p-3 shadow-md backdrop-blur transition-shadow",
         "hover:shadow-lg",
         selected ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "",
         meta.kind === "start" && "border-emerald-500/40",
@@ -875,7 +905,7 @@ function NodeCard({
         }}
         aria-label="Input connector"
         className={cn(
-          "absolute -left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-background bg-muted-foreground transition-all",
+          "connector absolute -left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-background bg-muted-foreground transition-all",
           linkingActive && !isLinkingFrom && "scale-125 bg-primary",
         )}
       />
@@ -889,7 +919,7 @@ function NodeCard({
         }}
         aria-label="Output connector — click to start a connection"
         className={cn(
-          "absolute -right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-background bg-primary transition-all",
+          "connector absolute -right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-background bg-primary transition-all",
           "hover:scale-125",
           isLinkingFrom && "ring-2 ring-primary/50",
         )}
@@ -897,7 +927,7 @@ function NodeCard({
 
       <div
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border",
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border",
           meta.kind === "start" && "border-emerald-500/40 bg-emerald-500/10 text-emerald-500",
           meta.kind === "process" && "border-amber-500/40 bg-amber-500/10 text-amber-500",
           meta.kind === "output" && "border-primary/40 bg-primary/10 text-primary",
@@ -906,8 +936,8 @@ function NodeCard({
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{node.label}</span>
+        <div className="flex flex-col items-start gap-0.5">
+          <span className="max-w-full truncate text-sm font-semibold">{node.label}</span>
           <Badge variant="outline" className="h-4 border-border bg-background px-1 text-[9px] uppercase">
             {meta.label}
           </Badge>
@@ -923,7 +953,7 @@ function NodeCard({
             onDelete()
           }}
           aria-label="Delete node"
-          className="absolute -right-2 -top-2 rounded-full border border-border bg-background p-1 text-muted-foreground shadow-sm transition-colors hover:bg-destructive hover:text-destructive-foreground"
+          className="connector absolute -right-2 -top-2 rounded-full border border-border bg-background p-1 text-muted-foreground shadow-sm transition-colors hover:bg-destructive hover:text-destructive-foreground"
         >
           <X className="h-3 w-3" />
         </button>
@@ -1052,7 +1082,7 @@ function InspectorContent({
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs">Label</Label>
-                <Input
+                <Input aria-label="Node label"
                   value={node.label}
                   onChange={(e) => onLabelChange(e.target.value)}
                   className="h-8 text-xs"
@@ -1133,7 +1163,7 @@ function ConfigFields({
             onChange={(v) => onChange("method", v)}
             options={["GET", "POST", "PUT", "DELETE"]}
           />
-          <FieldText label="Secret" value={c.secret} onChange={(v) => onChange("secret", v)} />
+          <FieldText label="Placeholder only · omitted from export" value={c.secret} onChange={(v) => onChange("secret", v)} />
         </>
       )
     case "schedule":
@@ -1265,7 +1295,7 @@ function FieldText({
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">{label}</Label>
-      <Input
+      <Input aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn("h-8 text-xs", mono && "font-mono")}
@@ -1290,7 +1320,7 @@ function FieldTextarea({
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">{label}</Label>
-      <Textarea
+      <Textarea aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
@@ -1315,7 +1345,7 @@ function FieldSelect({
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-8 text-xs">
+        <SelectTrigger aria-label={label} className="h-8 text-xs">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -1363,7 +1393,7 @@ function VariablesPanel({
 
         {variables.length === 0 ? (
           <p className="mt-2 rounded-md border border-dashed border-border bg-background/40 p-3 text-center text-[11px] text-muted-foreground">
-            No variables yet. Variables are exposed to downstream nodes as <span className="font-mono">$name</span>.
+            No variables yet. Document downstream references as <span className="font-mono">$name</span>.
           </p>
         ) : (
           variables.map((v, i) => (
@@ -1371,14 +1401,14 @@ function VariablesPanel({
               <Input
                 value={v.name}
                 onChange={(e) => update(i, { name: e.target.value })}
-                placeholder="name"
+                aria-label="Variable name" placeholder="name"
                 className="h-7 flex-1 font-mono text-[11px]"
               />
               <span className="font-mono text-[11px] text-muted-foreground">=</span>
               <Input
                 value={v.value}
                 onChange={(e) => update(i, { value: e.target.value })}
-                placeholder="value"
+                aria-label="Variable value" placeholder="value"
                 className="h-7 flex-1 font-mono text-[11px]"
               />
               <Button
