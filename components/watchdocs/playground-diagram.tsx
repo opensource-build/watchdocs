@@ -392,15 +392,20 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
       report(err instanceof Error ? err.message : "Download failed.")
     }
   }
+  const restoreCanvasFocus = useRef(false)
   function closePanel() {
+    restoreCanvasFocus.current = true
     show("")
-    requestAnimationFrame(() => canvas.current?.focus())
   }
   function toggle(name: typeof panel) {
     show(panel === name ? "" : name)
   }
   useLayoutEffect(() => {
     if (panel && narrow) side.current?.querySelector("button")?.focus()
+    if (!panel && restoreCanvasFocus.current) {
+      restoreCanvasFocus.current = false
+      canvas.current?.focus()
+    }
   }, [panel, selected, narrow])
   const active = angled ? "Pan" : tool
   const hint = angled

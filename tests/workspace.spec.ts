@@ -1,11 +1,14 @@
 import { test, expect, type Page } from "@playwright/test"
-import { readFile } from "node:fs/promises"
+import { readFile, writeFile } from "node:fs/promises"
 import demo from "../public/east-annex.json"
 
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true })
 const click = async (p: Page, name: string) => button(p, name).click()
 const shot = async (p: Page, name: string) => {
   if (!process.env.WATCHDOCS_CAPTURE) return
+  if (!["save", "open", "export"].includes(name)) {
+    await expect(p.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 10000 })
+  }
   await p.evaluate(() => document.fonts.ready)
   await p.screenshot({ path: "docs/screenshots/" + name + ".png", animations: "disabled" })
 }
@@ -44,6 +47,9 @@ test.beforeEach(async ({ page }) => {
 })
 test.afterEach(() => expect(errors).toEqual([]))
 async function readSvg(p: Page, xml: string, angled: boolean) {
+  if (process.env.WATCHDOCS_CAPTURE) {
+    await writeFile("docs/evidence/" + (angled ? "angled" : "survey") + ".svg", xml)
+  }
   const parsed = await p.evaluate(async (source) => {
     const doc = new DOMParser().parseFromString(source, "image/svg+xml")
     const img = new Image()
@@ -147,6 +153,7 @@ test("preview is derived, read-only and both SVGs decode", async ({ page }) => {
   await expect(device).toHaveAttribute("transform", "translate(402.36 201.24)")
   await shot(page, "angled")
   await readSvg(page, await getFile(page, "SVG"), true)
+  await shot(page, "export")
   await device.click()
   await page.keyboard.press("Delete")
   await click(page, "Zoom in")
@@ -206,13 +213,11 @@ test("rejects invalid projects atomically and accepts v1 and empty", async ({ pa
   expect(empty.devices).toEqual([])
   await shot(page, "empty")
   await click(page, "Plan")
-  await page
-    .locator('[aria-label="Floor plan file"]')
-    .setInputFiles({
-      name: "plan.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(demo.canvas.backgroundImage.src.split(",")[1], "base64"),
-    })
+  await page.locator('[aria-label="Floor plan file"]').setInputFiles({
+    name: "plan.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(demo.canvas.backgroundImage.src.split(",")[1], "base64"),
+  })
   await expect(page.locator("image")).toHaveAttribute("href", demo.canvas.backgroundImage.src)
   page.once("dialog", (d) => d.accept())
   await projectFile(page).setInputFiles(jsonFile(empty))
@@ -236,7 +241,7 @@ test("create, wire, route, annotate, hide and recover equipment", async ({ page 
   await page.getByLabel("Label", { exact: true }).fill("Optical / B")
   await page.getByLabel("Animate flow").check()
   await expect(page.locator("animateMotion")).toHaveCount(1)
-  await shot(page, "cables")
+
   await canvas(page).focus()
   await page.keyboard.press("t")
   await canvas(page).click({ position: { x: 90, y: 110 } })
@@ -421,3 +426,43 @@ for (const width of [1440, 1280, 390, 320]) {
     }
   })
 }
+
+test("equipment locks, plan grid, object index, keyboard pan tools and reload", async ({ page }) => {
+  await click(page, "Objects")
+  await shot(page, "objects")
+  await page.getByRole("button", { name: /C-01 →/ }).click()
+  await page.getByLabel("Animate flow").check()
+  await page.getByLabel("Routing").selectOption("curved")
+  await shot(page, "cables")
+  await page.locator("[data-device=cam2]").click()
+  await page.getByLabel("Lock dragging").check()
+  const device = page.locator("[data-device=cam2]")
+  const pos = (await device.boundingBox())!
+  await page.mouse.move(pos.x + 20, pos.y + 25)
+  await page.mouse.down()
+  await page.mouse.move(pos.x + 60, pos.y + 50, { steps: 4 })
+  await page.mouse.up()
+  expect((await save(page)).devices[3]).toEqual({ ...demo.devices[3], locked: true })
+  await click(page, "Grid")
+  await click(page, "Snap")
+  await click(page, "Lock pan")
+  const before = await save(page)
+  expect(before.canvas).toMatchObject({ gridEnabled: false, snapToGrid: true, panLocked: true })
+  await canvas(page).focus()
+  await page.keyboard.press("h")
+  await expect(button(page, "Pan")).toHaveAttribute("aria-pressed", "true")
+  await click(page, "Lock pan")
+  const rect = (await canvas(page).boundingBox())!
+  await page.mouse.move(rect.x + 44, rect.y + 44)
+  await page.mouse.down()
+  await page.mouse.move(rect.x + 104, rect.y + 64, { steps: 4 })
+  await page.mouse.up()
+  expect((await save(page)).canvas.panOffset.x).toBeCloseTo(before.canvas.panOffset.x + 60)
+  page.once("dialog", (d) => d.accept())
+  await page.reload()
+  await expect(page.locator("[data-device]")).toHaveCount(5)
+  await expect(page.locator("output")).not.toHaveText("100%")
+  const clean = await save(page)
+  expect(clean.devices).toEqual(demo.devices)
+  expect(clean.connections).toEqual(demo.connections)
+})

@@ -28,13 +28,11 @@ for (let run = 1; run <= 5; run++) {
     ])
     if (base) {
       await page.getByRole("button", { name: "Playground Diagram", exact: true }).click()
-      await page
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "plan.png",
-          mimeType: "image/png",
-          buffer: Buffer.from(survey.canvas.backgroundImage.src.split(",")[1], "base64"),
-        })
+      await page.locator("input[type=file]").setInputFiles({
+        name: "plan.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(survey.canvas.backgroundImage.src.split(",")[1], "base64"),
+      })
       await page.locator("img[alt=Background]").evaluate((img) => img.decode())
     }
     const equipment = page.locator(base ? "[data-device=d2]" : "[data-device=sw]")
@@ -47,7 +45,9 @@ for (let run = 1; run <= 5; run++) {
       page.evaluate(
         () =>
           new Promise((resolve) =>
-            globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(() => resolve(globalThis.performance.now()))),
+            globalThis.requestAnimationFrame(() =>
+              globalThis.requestAnimationFrame(() => resolve(globalThis.performance.now())),
+            ),
           ),
       )
     const start = await clock()
