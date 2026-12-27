@@ -8,28 +8,16 @@
 # ---------------------------------------------------------------
 
 # ----- Stage 1: dependencies ---------------------------------------
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 
-# Enable corepack so pnpm is available without an extra install step
-RUN corepack enable
-
-# Copy only lockfiles to maximize Docker layer cache hits
-COPY package.json pnpm-lock.yaml* package-lock.json* yarn.lock* ./
-
-# Install dependencies using whichever lockfile is present
-RUN \
-  if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f yarn.lock ]; then yarn install --frozen-lockfile; \
-  else pnpm install; \
-  fi
-
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
 
 # ----- Stage 2: build ----------------------------------------------
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
-RUN corepack enable
+
 
 # Bring in installed modules and source
 COPY --from=deps /app/node_modules ./node_modules
@@ -39,16 +27,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build the Next.js app (produces .next/standalone when output: 'standalone')
-RUN \
-  if [ -f pnpm-lock.yaml ]; then pnpm build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f yarn.lock ]; then yarn build; \
-  else pnpm build; \
-  fi
-
+RUN npm run build
 
 # ----- Stage 3: runner (slim production image) --------------------
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 # Production defaults
