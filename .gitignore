@@ -6,12 +6,7 @@ __v0_jsx-dev-runtime.ts
 .v0-trash/
 .vercel/
 next.user-config.*
-.agents
 .antigravity
-
-# Environment variables
-.env*.local
-.env
 
 # Common ignores
 node_modules
@@ -22,3 +17,25 @@ desktop.ini
 
 test-results/
 playwright-report/
+
+# Local agent context, environment overrides and recovery files
+.codex
+.agents
+.claude
+.cursor
+AGENTS.md
+USER.md
+CLAUDE.md
+GEMINI.md
+MEMORY.md
+AGENT_HANDOFF.md
+*.bundle
+.env
+.env.*
+recovery/
+backups/
+*.bak
+*-handoff*.zip
+*-recovery*.zip
+/HANDOFF.md
+!.env.example

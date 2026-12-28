@@ -14,13 +14,6 @@ out
 .gitignore
 .github
 
-# Environments and local config
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
 # IDE and OS metadata
 .vscode
 .idea
@@ -29,6 +22,9 @@ Thumbs.db
 
 # Test and coverage output
 coverage
+test-results
+playwright-report
+*.tsbuildinfo
 .nyc_output
 
 # Documentation and misc files not needed at runtime
@@ -45,3 +41,26 @@ docker-compose.yml
 
 # Vercel local dev artifacts
 .vercel
+
+# Local agent context, environment overrides and recovery files
+**/.codex
+**/.agents
+**/.claude
+**/.cursor
+**/AGENTS.md
+**/USER.md
+**/CLAUDE.md
+**/GEMINI.md
+**/MEMORY.md
+**/AGENT_HANDOFF.md
+**/*.bundle
+**/.env
+**/.env.*
+**/recovery/
+**/backups/
+**/*.bak
+**/*-handoff*.zip
+**/*-recovery*.zip
+/HANDOFF.md
+!.env.example
+!docs/HANDOFF.md
