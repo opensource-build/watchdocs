@@ -16,13 +16,9 @@ import {
   Underline,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { formatted } from "@/lib/formatting"
+import { download } from "@/lib/files"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
@@ -37,6 +33,7 @@ const FONT_OPTIONS = [
 
 export function FastNote() {
   const editorRef = useRef<HTMLDivElement>(null)
+  const initialized = useRef(false)
   const [fontFamily, setFontFamily] = useState(FONT_OPTIONS[0].value)
   const [fontSize, setFontSize] = useState(16)
   const [align, setAlign] = useState<"left" | "center" | "right">("left")
@@ -44,21 +41,15 @@ export function FastNote() {
 
   // initialize content once
   useEffect(() => {
-    if (editorRef.current && !editorRef.current.innerHTML) {
-      editorRef.current.innerHTML = `<h3>📝 WatchDocs Field Notes</h3>
-<hr>
-<h4>Site Survey & Infrastructure Log · Zone A</h4>
-<p>Welcome to your rapid notation workspace. Designed for field engineers to quickly jot down network configs, IP ranges, and hardware deployment notes.</p>
-<p>📌 <b>Example Survey Checklist - Server Room:</b></p>
-<ul>
-  <li>[ ] Verify Core Router uplink status & throughput.</li>
-  <li>[ ] Check PoE Switch port availability for CCTV-01 to CCTV-04.</li>
-  <li>[ ] Measure cable run distance (Cat6) to the main lobby.</li>
-  <li>[ ] Test NVR storage array health and retention policy.</li>
-  <li>[ ] Document IP scheme for Management VLAN.</li>
-</ul>
-<blockquote><i>"Network infrastructure isn't just cables; it's the central nervous system of the organization."</i></blockquote>
-<p style="color: #ef4444;"><b>⚠️ READY TO DEPLOY:</b> Highlight and delete this placeholder text (or hit the Clear button) to start logging your actual field data. Clean the slate and get to work!</p>`
+    if (editorRef.current && !initialized.current) {
+      initialized.current = true
+      editorRef.current.innerHTML = `<h2>East Annex · Survey log</h2>
+<p>Level 01 / First inspection</p><hr>
+<h3>Entry cameras</h3>
+<p><b>CAM-01 กล้องหน้าประตู</b> · Route through the east hall to SW-01, port P08.</p>
+<p>CAM-02 · Confirm the meeting room bracket position.</p>
+<h3>Before handover</h3>
+<ul><li>Label both ends of each run.</li><li>Check PoE load and record spare capacity.</li><li>Leave a 2 m loop above reception.</li></ul>`
     }
   }, [])
 
@@ -69,37 +60,38 @@ export function FastNote() {
   }
 
   const refreshActive = () => {
-    try {
-      setActive({
-        bold: document.queryCommandState("bold"),
-        italic: document.queryCommandState("italic"),
-        underline: document.queryCommandState("underline"),
-      })
-    } catch {
-      // ignore
-    }
+    const center = document.queryCommandState("justifyCenter")
+    setAlign(center ? "center" : document.queryCommandState("justifyRight") ? "right" : "left")
+    setActive({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+      underline: document.queryCommandState("underline"),
+    })
   }
 
   const handleAlign = (a: "left" | "center" | "right") => {
-    setAlign(a)
     exec(a === "left" ? "justifyLeft" : a === "center" ? "justifyCenter" : "justifyRight")
   }
 
   const handleSave = () => {
-    const html = editorRef.current?.innerHTML ?? ""
+    const copy = editorRef.current?.cloneNode(true) as HTMLDivElement | undefined
+    if (!copy) return
+    // Keep paragraph alignment without allowing arbitrary CSS through the HTML filter.
+    copy.querySelectorAll<HTMLElement>("[style]").forEach((block) => {
+      const direction = block.style.textAlign
+      if (["left", "center", "right"].includes(direction)) block.setAttribute("align", direction)
+    })
+    const html = formatted(copy.innerHTML)
     const blob = new Blob(
       [
-        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title></head><body style="font-family:${fontFamily};font-size:${fontSize}px;text-align:${align};padding:2rem;">${html}</body></html>`,
+        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title>
+<style>[align=left]{text-align:left}[align=center]{text-align:center}[align=right]{text-align:right}</style>
+</head><body style="font-family:${fontFamily.replace(/^var\([^)]+\), /, "")};font-size:${fontSize}px;text-align:left;padding:2rem;">${html}</body></html>`,
       ],
       { type: "text/html" },
     )
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `fast-note-${Date.now()}.html`
-    a.click()
-    URL.revokeObjectURL(url)
-    toast.success("Note saved to device")
+    download(blob, "watchdocs-note.html")
+    toast.success("HTML download requested")
   }
 
   const handleShare = async () => {
@@ -122,7 +114,7 @@ export function FastNote() {
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-border bg-card/80 px-2 py-2 backdrop-blur md:gap-2 md:px-4">
         {/* Font family */}
         <Select value={fontFamily} onValueChange={setFontFamily}>
-          <SelectTrigger className="h-8 w-[110px] text-xs md:w-[140px]">
+          <SelectTrigger aria-label="Note font" className="h-8 w-[110px] text-xs md:w-[140px]">
             <SelectValue placeholder="Font" />
           </SelectTrigger>
           <SelectContent>
@@ -216,19 +208,47 @@ export function FastNote() {
           icon={<ListOrdered className="h-3.5 w-3.5" />}
         />
 
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const editor = editorRef.current
+            if (!editor || !confirm("Clear this note? Save a copy first.")) return
+            editor.replaceChildren()
+            editor.focus()
+            editor.dispatchEvent(new Event("input", { bubbles: true }))
+            setAlign("left")
+            refreshActive()
+          }}
+        >
+          Clear note
+        </Button>
         <div className="ml-auto hidden items-center gap-2 font-mono text-[11px] text-muted-foreground md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Autosaved locally
+          Session draft
         </div>
       </div>
 
       {/* Document area */}
-      <div className="min-h-0 flex-1 overflow-auto thin-scrollbar pb-24 md:pb-28">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Note page"
+        className="min-h-0 flex-1 overflow-auto thin-scrollbar"
+      >
         <div className="mx-auto w-full max-w-3xl px-3 py-4 md:px-8 md:py-10">
           <div className="rounded-lg border border-border bg-card shadow-sm">
             <div
               ref={editorRef}
               contentEditable
+              role="textbox"
+              aria-label="Field notes"
+              aria-multiline="true"
+              onPaste={(e) => {
+                e.preventDefault()
+                document.execCommand("insertText", false, e.clipboardData.getData("text/plain"))
+              }}
+              onDrop={(e) => e.preventDefault()}
               suppressContentEditableWarning
               onKeyUp={refreshActive}
               onMouseUp={refreshActive}
@@ -239,26 +259,26 @@ export function FastNote() {
                 fontFamily,
                 fontSize: `${fontSize}px`,
                 lineHeight: 1.6,
-                textAlign: align,
+                textAlign: "left",
               }}
             />
           </div>
           <div className="mt-3 px-1 font-mono text-[11px] text-muted-foreground">
-            Tip: Tap the toolbar to format. Use floating buttons to save or share.
+            Paste as plain text. Save a formatted HTML copy before leaving.
           </div>
         </div>
       </div>
 
-      {/* Floating action buttons (bottom) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3 md:bottom-8">
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-lg backdrop-blur sm:gap-2 sm:p-1.5">
-          <Button size="sm" variant="ghost" className="h-9 gap-2 rounded-full px-3" onClick={handleSave}>
+      {/* Document actions */}
+      <div className="flex justify-center border-t bg-card p-2">
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="ghost" className="h-9 gap-2 px-3" onClick={handleSave}>
             <Save className="h-4 w-4" />
             <span className="hidden sm:inline">Save to Device</span>
             <span className="sm:hidden">Save</span>
           </Button>
           <div className="h-5 w-px bg-border" />
-          <Button size="sm" className="h-9 gap-2 rounded-full px-3" onClick={handleShare}>
+          <Button size="sm" className="h-9 gap-2 px-3" onClick={handleShare}>
             <Share2 className="h-4 w-4" />
             <span className="hidden sm:inline">Share Note</span>
             <span className="sm:hidden">Share</span>

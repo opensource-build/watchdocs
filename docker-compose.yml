@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------
 # WatchDocs - docker compose stack
 # Service : watchdocs
-# Image   : watchdocs:1.0.0
+# Image   : watchdocs:2.0.0
 # Host    : watchdocs.example.com
 # Port    : 3355:3355
 # Network : watchdocs-net (external - shared across the ecosystem)
@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: Dockerfile
     # Tag the built image so it can be re-used, pushed, or pulled by name
-    image: watchdocs:1.0.0
+    image: watchdocs:2.0.0
     container_name: watchdocs
     hostname: watchdocs
     restart: unless-stopped
@@ -28,23 +28,18 @@ services:
       PORT: 3355
       HOSTNAME: 0.0.0.0
       NEXT_TELEMETRY_DISABLED: "1"
-      # Public URL used for share links, metadata, and absolute URLs
-      NEXT_PUBLIC_APP_URL: https://watchdocs.example.com
-      # Reference an existing Postgres container on the same docker network.
-      # Override these in a local .env file when deploying.
-      DATABASE_URL: ${DATABASE_URL:-}
       TZ: UTC
 
     # Attach to the shared ecosystem network so it can be routed by the
     # reverse proxy (Traefik / Nginx Proxy Manager / Caddy) and reach other
-    # services such as postgres by container name.
+    # services by container name if you add integrations.
     networks:
       - watchdocs-net
 
     # Reverse-proxy hints - enable if Traefik is the active edge router
     labels:
       - "com.opensource-build.project=watchdocs"
-      - "com.opensource-build.version=1.0.0"
+      - "com.opensource-build.version=2.0.0"
       - "traefik.enable=true"
       - "traefik.http.routers.watchdocs.rule=Host(`watchdocs.example.com`)"
       - "traefik.http.routers.watchdocs.entrypoints=websecure"

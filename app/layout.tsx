@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Sarabun, Prompt } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { pageMetadata, software } from "@/lib/discovery"
 import "./globals.css"
 
 const inter = Inter({
@@ -11,17 +12,20 @@ const inter = Inter({
   display: "swap",
 })
 const jetbrainsMono = JetBrains_Mono({
+  preload: false,
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 })
 const sarabun = Sarabun({
+  preload: false,
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-sarabun",
   display: "swap",
 })
 const prompt = Prompt({
+  preload: false,
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-prompt",
@@ -29,10 +33,7 @@ const prompt = Prompt({
 })
 
 export const metadata: Metadata = {
-  title: "WatchDocs — Productivity & Network Workspace",
-  description:
-    "WatchDocs is a high-tech workspace for automation, document preview, fast notes, and network site survey diagrams.",
-  authors: [{ name: "opensource-build" }],
+  ...pageMetadata("/"),
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -62,10 +63,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className="bg-background">
+      <head>
+        <link rel="help" href="/guide" />
+      </head>
       <body className={`${inter.variable} ${jetbrainsMono.variable} ${sarabun.variable} ${prompt.variable} font-sans antialiased bg-background text-foreground`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(software).replace(/</g, "\\u003c") }}
+        />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           {children}
-          <Toaster />
+          <Toaster position="top-center" duration={2300} />
         </ThemeProvider>
 
       </body>

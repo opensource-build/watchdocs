@@ -1,15 +1,15 @@
 {
-  "name": "WatchDocs — Engineer Workspace",
+  "name": "WatchDocs — Network diagrams and CCTV site surveys",
   "short_name": "WatchDocs",
-  "description": "High-tech workspace for automation and network diagrams.",
+  "description": "Draw cable routes on a floor plan, document camera ports and save an editable site survey.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0c",
-  "theme_color": "#dc2626",
+  "theme_color": "#102e41",
   "icons": [
     {
       "src": "/favicon.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
     }

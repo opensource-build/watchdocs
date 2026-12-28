@@ -1,0 +1,104 @@
+START npm ci --ignore-scripts --no-audit --no-fund
+
+added 303 packages in 16s
+EXIT 0 npm ci --ignore-scripts --no-audit --no-fund
+START npm run typecheck
+
+> watchdocs@1.0.0 typecheck
+> tsc --noEmit
+
+EXIT 0 npm run typecheck
+START npm run lint
+
+> watchdocs@1.0.0 lint
+> eslint .
+
+EXIT 0 npm run lint
+START npm test
+
+> watchdocs@1.0.0 test
+> node --test tests/*.test.mjs
+
+(node) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://./lib/project.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to ./package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ v2 exact portable bytes and all fields (15.562398ms)
+✔ v1 migrates the original exporter shape (2.713709ms)
+✔ rejects version (0.682527ms)
+✔ rejects missing (1.434932ms)
+✔ rejects duplicate (0.895387ms)
+✔ rejects missingEndpoint (1.477479ms)
+✔ rejects selfLink (0.958654ms)
+✔ rejects dimension (1.102307ms)
+✔ rejects opacity (1.991422ms)
+✔ rejects color (3.143387ms)
+✔ rejects zoom (16.085379ms)
+✔ rejects count (3.936987ms)
+✔ rejects label (1.542399ms)
+✔ rejects foreignField (2.098155ms)
+✔ delete cascades links and flow references immutably (4.117812ms)
+✔ routes share exact centers and label on bend (1.032803ms)
+✔ fit keeps angled and flat plan inside narrow viewport (1.232692ms)
+✔ graph order is independent of array order (0.327003ms)
+✔ empty, disconnected, incomplete and cyclic workflows explain failure (0.658191ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374.770236
+EXIT 0 npm test
+START npm run build
+
+> watchdocs@1.0.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.mjs took 18ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.0s
+  Running TypeScript ...
+  Finished TypeScript in 7.9s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/3) ...
+✓ Generating static pages using 3 workers (3/3) in 245ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+└ ○ /_not-found
+
+
+○  (Static)  prerendered as static content
+
+EXIT 0 npm run build
+START npm run e2e
+
+> watchdocs@1.0.0 e2e
+> playwright test
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 11 tests using 1 worker
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/workspace.spec.ts:87:1 › exact project, plan and edits survive download and clean-profile import (3.7s)
+  ✓   2 tests/workspace.spec.ts:146:1 › preview is derived, read-only and both SVGs decode (4.4s)
+  ✓   3 tests/workspace.spec.ts:164:1 › rejects invalid projects atomically and accepts v1 and empty (7.5s)
+  ✓   4 tests/workspace.spec.ts:227:1 › create, wire, route, annotate, hide and recover equipment (1.8s)
+  ✓   5 tests/workspace.spec.ts:272:1 › Markdown, HTML and notes keep separate drafts and export real content (8.0s)
+  ✓   6 tests/workspace.spec.ts:326:1 › automation simulation, configuration, duplicate, links and deletion (6.1s)
+  ✓   7 tests/workspace.spec.ts:372:3 › keyboard, rendering and WCAG checks at 1440 (4.1s)
+  ✓   8 tests/workspace.spec.ts:372:3 › keyboard, rendering and WCAG checks at 1280 (4.1s)
+  ✓   9 tests/workspace.spec.ts:372:3 › keyboard, rendering and WCAG checks at 390 (4.8s)
+  ✓  10 tests/workspace.spec.ts:372:3 › keyboard, rendering and WCAG checks at 320 (4.7s)
+  ✓  11 tests/workspace.spec.ts:430:1 › equipment locks, plan grid, object index, keyboard pan tools and reload (2.2s)
+
+  11 passed (54.5s)
+EXIT 0 npm run e2e
