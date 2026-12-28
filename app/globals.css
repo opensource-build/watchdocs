@@ -438,6 +438,16 @@ select {
 .survey-controls .inspect-mobile {
   display: none;
 }
+/* Firefox writes alignment attributes when editing a paragraph. */
+[contenteditable] [align="left"] {
+  text-align: left;
+}
+[contenteditable] [align="center"] {
+  text-align: center;
+}
+[contenteditable] [align="right"] {
+  text-align: right;
+}
 [contenteditable] :is(h2, h3) {
   font-weight: 600;
   font-size: 1.25em;

@@ -12,17 +12,20 @@ const inter = Inter({
   display: "swap",
 })
 const jetbrainsMono = JetBrains_Mono({
+  preload: false,
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
 })
 const sarabun = Sarabun({
+  preload: false,
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-sarabun",
   display: "swap",
 })
 const prompt = Prompt({
+  preload: false,
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["thai", "latin"],
   variable: "--font-prompt",
