@@ -95,6 +95,7 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
   const view = angled ? preview : p.canvas
   const { zoom, panOffset } = view
   const items = [...p.devices, ...p.connections, ...p.textBoxes, ...p.regions]
+  const hasDrawing = p.canvas.backgroundImage || p.textBoxes.length || p.regions.length || p.devices.some(d => d.visible)
   const item = items.find((i) => i.id === selected)
   const [narrow, setNarrow] = useState(false)
   const side = useRef<HTMLElement>(null)
@@ -490,7 +491,7 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
           <Button
             size="sm"
             variant="outline"
-            disabled={!items.length && !p.canvas.backgroundImage}
+            disabled={!hasDrawing}
             onClick={() => save(true)}
           >
             <Download />

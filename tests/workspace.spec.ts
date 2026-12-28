@@ -673,3 +673,20 @@ test("rotated equipment fits the viewport and exported SVG in both views", async
   await click(page, "2D")
   expect((await save(page)).devices).toEqual([device])
 })
+
+test("a hidden-only survey keeps editable JSON without offering an empty SVG", async ({ page }) => {
+  const hidden = { ...demo.devices[0], visible: false }
+  const project = { ...demo, devices: [hidden], connections: [], regions: [], textBoxes: [],
+    flowAnimations: [], canvas: { ...demo.canvas, backgroundImage: null } }
+  page.once("dialog", d => d.accept())
+  await projectFile(page).setInputFiles(jsonFile(project))
+  await expect(page.getByText("Project opened")).toBeVisible()
+  await expect(button(page, "SVG")).toBeDisabled()
+  expect((await save(page)).devices).toEqual([hidden])
+  await click(page, "Objects")
+  await page.getByText("Hidden", { exact: true }).click()
+  await page.getByLabel("Visible").check()
+  await click(page, "Fit")
+  await expect(button(page, "SVG")).toBeEnabled()
+  await expect(page.locator("[data-device]")).toHaveCount(1)
+})
