@@ -103,3 +103,57 @@ test("empty, disconnected, incomplete and cyclic workflows explain failure", () 
     /Cycle/,
   )
 })
+
+function checkFit(p, angled, width, height) {
+  const b = bounds(p, angled)
+  const { zoom, panOffset } = fit({ width, height }, b)
+  const margin = (width < 600 ? 6 : 18) - 1e-6
+  function inside(x, y) {
+    const px = x * zoom + panOffset.x, py = y * zoom + panOffset.y
+    assert.ok(px >= margin && px <= width - margin && py >= margin && py <= height - margin,
+      JSON.stringify({ px, py, width, height, zoom, angled }))
+  }
+  for (const d of p.devices.filter(d => d.visible)) {
+    const c = project({ x: d.x + d.width / 2, y: d.y + d.height / 2 }, angled)
+    for (const x of [-d.width / 2, d.width / 2]) {
+      for (const y of [-d.height / 2, d.height / 2]) {
+        const v = y - (angled ? 12 : 0)
+        const r = Math.hypot(x, v), a = Math.atan2(v, x) + d.rotation * Math.PI / 180
+        inside(c.x + r * Math.cos(a), c.y + r * Math.sin(a))
+      }
+    }
+  }
+  for (const t of p.textBoxes) {
+    const pt = project(t, angled)
+    inside(pt.x, pt.y)
+    inside(pt.x + t.width, pt.y + t.height)
+  }
+  return b
+}
+
+test("Fit frames the 500 by 12 device rotated 90 degrees", () => {
+  const p = blank()
+  p.devices.push({ ...sample().devices[0], x: 0, y: 0, width: 500, height: 12, rotation: 90 })
+  checkFit(parseProject(p), false, 900, 600)
+})
+
+test("Fit handles projected centers, extreme aspect ratios, notes, plans and hidden devices", () => {
+  const p = blank()
+  const source = sample()
+  assert.deepEqual(bounds(p, true), { x: 0, y: 0, width: 900, height: 600 })
+  const d = { ...source.devices[0], x: -1200, y: -400, width: 12, height: 16384 }
+  p.devices.push(d)
+  for (const angled of [false, true]) {
+    for (const rotation of [0, 17.25, 45, 90, 180, 270, 359, 360]) {
+      d.rotation = rotation
+      checkFit(p, angled, 320, 640)
+      checkFit(p, angled, 1600, 400)
+    }
+    checkFit({ ...source, devices: [...source.devices, { ...d, rotation: 62 }] }, angled, 800, 600)
+    checkFit({ ...blank(), textBoxes: [{ ...source.textBoxes[0], width: 4000, height: 12 }] }, angled, 380, 240)
+  }
+  d.visible = false
+  assert.deepEqual(bounds(p, false), bounds(blank(), false))
+  d.rotation = -45
+  assert.throws(() => parseProject(p))
+})

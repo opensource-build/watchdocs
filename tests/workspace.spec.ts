@@ -637,3 +637,39 @@ test("HTML export keeps table spans and list numbering while filtering links and
   for (const attr of ['colspan="2"', 'rowspan="3"', 'align="right"', 'start="7"']) expect(html).toContain(attr)
   expect(html).not.toMatch(/style=|href=/)
 })
+
+test("rotated equipment fits the viewport and exported SVG in both views", async ({ page, context }) => {
+  const device = { ...demo.devices[0], x: 0, y: 0, width: 500, height: 12, rotation: 90 }
+  const project = { ...demo, devices: [device], connections: [], regions: [], textBoxes: [],
+    flowAnimations: [], canvas: { ...demo.canvas, backgroundImage: null } }
+  page.once("dialog", d => d.accept())
+  await projectFile(page).setInputFiles(jsonFile(project))
+  await expect(page.getByText("Project opened")).toBeVisible()
+  const exported = await context.newPage()
+  async function corners(p: Page) {
+    const result = await p.locator("[data-device] > g > rect").evaluateAll(rects => {
+      const svg = rects[0].closest("svg")!
+      const viewport = svg.getBoundingClientRect()
+      return rects.flatMap(node => {
+        const rect = node as SVGRectElement
+        const { x, y, width, height } = rect.getBBox()
+        return [x, x + width].flatMap(u => [y, y + height].map(v => {
+          const pt = new DOMPoint(u, v).matrixTransform(rect.getScreenCTM()!)
+          return Math.min(pt.x - viewport.left, viewport.right - pt.x, pt.y - viewport.top, viewport.bottom - pt.y)
+        }))
+      })
+    })
+    expect(Math.min(...result)).toBeGreaterThan(0)
+  }
+  for (const angled of [false, true]) {
+    if (angled) await click(page, "2.5D")
+    await click(page, "Zoom in")
+    await click(page, "Fit")
+    await corners(page)
+    await exported.setContent(await getFile(page, "SVG"))
+    await expect(exported.locator("[data-device] > g")).toHaveAttribute("transform", "rotate(90)")
+    await corners(exported)
+  }
+  await click(page, "2D")
+  expect((await save(page)).devices).toEqual([device])
+})

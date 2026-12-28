@@ -33,18 +33,50 @@ export function route(c: Cable, a: Device, b: Device) {
   return { path: `M${s.x} ${s.y} ${line}${e.x} ${e.y}`, label }
 }
 
-export function bounds(p: Project, angled: boolean) {
+type Box = Point & { width: number; height: number }
+
+function corners({ x, y, width, height }: Box) {
+  return [x, x + width].flatMap((u) => [y, y + height].map((v) => ({ x: u, y: v })))
+}
+
+// Local rectangles shared by Drawing and Fit, before rotation about the device center.
+export function equipmentRects(d: Device, angled: boolean) {
+  const { width, height } = d
+  const x = -width / 2, y = -height / 2
+  return {
+    shadow: { x: x + 2, y: y + 4, width, height },
+    base: { x, y: y - 11, width, height: height + 11 },
+    face: { x, y: y - (angled ? 12 : 0), width, height },
+  }
+}
+
+export function bounds(p: Project, angled: boolean, rendered?: Box) {
   const plan = p.canvas.backgroundImage
-  const boxes = [...p.devices, ...p.textBoxes, ...p.regions]
-  const rects = plan ? [...boxes, { x: 0, y: 0, width: plan.width, height: plan.height }] : boxes
-  if (!rects.length) return { x: 0, y: 0, width: 900, height: 600 }
-  const points = rects.flatMap((b) =>
-    [b.x, b.x + b.width].flatMap((x) => [b.y, b.y + b.height].map((y) => project({ x, y }, angled))),
-  )
-  const xs = points.map((pt) => pt.x),
-    ys = points.map((pt) => pt.y)
-  const x = Math.min(...xs),
-    y = Math.min(...ys)
+  const points = p.regions.flatMap(corners)
+  if (plan) {
+    points.push(...corners({ x: 0, y: 0, width: plan.width, height: plan.height }))
+    if (angled) points.push(...corners({ x: 0, y: 10, width: plan.width, height: plan.height }))
+  }
+  // Only the floor and regions follow the plane transform. Notes stay upright.
+  const scene = points.map(pt => project(pt, angled))
+  for (const note of p.textBoxes) scene.push(...corners({ ...note, ...project(note, angled) }))
+  for (const d of p.devices) {
+    if (!d.visible) continue
+    const c = project(center(d), angled)
+    const radians = d.rotation * Math.PI / 180
+    const cos = Math.cos(radians), sin = Math.sin(radians)
+    const { face, shadow, base } = equipmentRects(d, angled)
+    for (const box of angled ? [face, shadow, base] : [face, shadow]) {
+      for (const { x, y } of corners(box)) {
+        scene.push({ x: c.x + x * cos - y * sin, y: c.y + x * sin + y * cos })
+      }
+    }
+  }
+  if (!scene.length) return { x: 0, y: 0, width: 900, height: 600 }
+  // The live SVG also knows the font-dependent label and cable extents.
+  if (rendered && rendered.width && rendered.height) scene.push(...corners(rendered))
+  const xs = scene.map(pt => pt.x), ys = scene.map(pt => pt.y)
+  const x = Math.min(...xs), y = Math.min(...ys)
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y }
 }
 

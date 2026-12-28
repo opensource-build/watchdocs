@@ -1,6 +1,6 @@
 import { noteFont, noteLines } from "./note-lines"
 import { memo, useMemo, useSyncExternalStore } from "react"
-import { center, matrix, project, route } from "@/lib/geometry"
+import { center, equipmentRects, matrix, project, route } from "@/lib/geometry"
 import type { Project } from "@/lib/project"
 import { DEVICE_CATALOG } from "./catalog"
 
@@ -148,34 +148,16 @@ export const Drawing = memo(function Drawing({
         .map((d) => {
           const Icon = (DEVICE_CATALOG.find((i) => i.type === d.type) ?? DEVICE_CATALOG[0]).icon
           const { x, y } = project(center(d), angled)
+          const { shadow, base, face } = equipmentRects(d, angled)
           const w = d.width,
             h = d.height,
             size = Math.min(w, h) * 0.68
           return (
             <g key={d.id} data-device={d.id} {...handle(d.id)} transform={`translate(${x} ${y})`}>
               <g transform={`rotate(${d.rotation})`}>
-                <rect
-                  x={-w / 2 + 2}
-                  y={-h / 2 + 4}
-                  width={w}
-                  height={h}
-                  rx={8}
-                  fill="#193449"
-                  opacity=".17"
-                />
-                {angled && (
-                  <rect x={-w / 2} y={-h / 2 - 11} width={w} height={h + 11} rx={7} fill="#203649" />
-                )}
-                <rect
-                  x={-w / 2}
-                  y={-h / 2 - (angled ? 12 : 0)}
-                  width={w}
-                  height={h}
-                  rx={7}
-                  fill={d.color}
-                  stroke="white"
-                  strokeWidth="2"
-                />
+                <rect {...shadow} rx={8} fill="#193449" opacity=".17" />
+                {angled && <rect {...base} rx={7} fill="#203649" />}
+                <rect {...face} rx={7} fill={d.color} stroke="white" strokeWidth="2" />
                 <g transform={`translate(${-size / 2} ${-size / 2 - (angled ? 12 : 0)})`}>
                   <Icon size={size} color={d.iconColor} />
                 </g>

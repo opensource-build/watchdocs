@@ -114,11 +114,12 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
     const resize = () => {
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) return
-      if (angled) look((v) => ({ ...v, ...fit(rect, bounds(p, true)) }))
+      const rendered = svg.current?.querySelector<SVGGElement>("[data-drawing]")?.getBBox()
+      if (angled) look((v) => ({ ...v, ...fit(rect, bounds(p, true, rendered)) }))
       else if (auto)
         set((current) => ({
           ...current,
-          canvas: { ...current.canvas, ...fit(rect, bounds(current, false)) },
+          canvas: { ...current.canvas, ...fit(rect, bounds(current, false, rendered)) },
         }))
     }
     const observer = new ResizeObserver(resize)
@@ -144,7 +145,8 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
     }
   }
   function fitView() {
-    camera(fit(canvas.current!.getBoundingClientRect(), bounds(p, angled)))
+    const rendered = svg.current?.querySelector<SVGGElement>("[data-drawing]")?.getBBox()
+    camera(fit(canvas.current!.getBoundingClientRect(), bounds(p, angled, rendered)))
     if (!angled) autoFit(true)
   }
   function magnify(factor: number) {
