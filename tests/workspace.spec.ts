@@ -585,6 +585,47 @@ test("mixed paragraph alignment survives reopening the HTML note", async ({ page
   }
 })
 
+test("survey note wraps inside padding in the editor and SVG", async ({ page }) => {
+  await click(page, "Objects")
+  await page.getByRole("button", { name: /FIELD NOTE/ }).click()
+  const content = "Check cable routing before handover ตรวจสอบสายกล้องหน้าประตู\n\n" + "CAM01".repeat(9)
+  await page.getByRole("textbox", { name: "Note", exact: true }).fill(content)
+  const resize = async (name: string, value: number) => {
+    const control = page.getByRole("spinbutton", { name, exact: true })
+    await control.fill(String(value))
+    await control.press("Enter")
+  }
+  await resize("Height", 420)
+  const spans = page.locator('[data-item="note"] tspan')
+  for (const [width, size] of [[228, 15], [160, 19]]) {
+    await resize("Width", width)
+    await resize("Font size", size)
+    await click(page, "Zoom in")
+    const lines = await spans.allTextContents()
+    expect(lines.length).toBeGreaterThan(3)
+    expect(lines.join("").replaceAll(" ", "")).toBe(content.replace(/\s/g, ""))
+    expect(lines).toContain("")
+    const boxes = await spans.evaluateAll(nodes => nodes.map(n => {
+      const { x, y, width, height } = (n as SVGGraphicsElement).getBBox()
+      return [x, y, x + width, y + height]
+    }))
+    for (const [x, y, right, bottom] of boxes) {
+      if (!right) continue
+      expect(x).toBeGreaterThanOrEqual(11)
+      expect(y).toBeGreaterThanOrEqual(0)
+      expect(right).toBeLessThanOrEqual(width - 11)
+      expect(bottom).toBeLessThanOrEqual(420)
+    }
+    const svg = await getFile(page, "SVG")
+    expect(await page.evaluate(xml => Array.from(new DOMParser().parseFromString(xml, "image/svg+xml")
+      .querySelectorAll("tspan"), n => n.textContent), svg)).toEqual(lines)
+  }
+  await resize("Height", 52)
+  await expect(spans).toHaveCount(1)
+  await expect(spans.first()).toHaveText(/…$/)
+  expect((await save(page)).textBoxes[0].content).toBe(content)
+})
+
 test("HTML export keeps table spans and list numbering while filtering links and CSS", async ({ page }) => {
   await click(page, "Preview")
   await click(page, "HTML")

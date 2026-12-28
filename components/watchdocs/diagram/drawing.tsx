@@ -1,7 +1,34 @@
-import { memo } from "react"
+import { noteFont, noteLines } from "./note-lines"
+import { memo, useMemo, useSyncExternalStore } from "react"
 import { center, matrix, project, route } from "@/lib/geometry"
 import type { Project } from "@/lib/project"
 import { DEVICE_CATALOG } from "./catalog"
+
+const subscribe = () => () => {}
+const NoteText = memo(function NoteText({ t }: { t: Project["textBoxes"][number] }) {
+  // Canvas measurement becomes available after hydration.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false)
+  const lines = useMemo(() => ready ? noteLines(t) : [], [ready, t])
+  const x = t.textAlign === "center" ? t.width / 2 : t.textAlign === "right" ? t.width - t.padding : t.padding
+  return (
+    <svg width={t.width} height={t.height} overflow="hidden" pointerEvents="none">
+      <title>{t.content}</title>
+      <text
+        fontWeight="400"
+        fontSize={t.fontSize}
+        textAnchor={t.textAlign === "center" ? "middle" : t.textAlign === "right" ? "end" : "start"}
+        fill={t.textColor}
+        xmlSpace="preserve"
+      >
+        {lines.map((line, i) => (
+          <tspan key={i} x={x} y={t.padding + t.fontSize * (1 + 1.3 * i)}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </svg>
+  )
+})
 
 const halo = {
   stroke: "#fff",
@@ -30,7 +57,7 @@ export const Drawing = memo(function Drawing({
   return (
     <g
       data-drawing=""
-      fontFamily="Arial, Noto Sans Thai, sans-serif"
+      fontFamily={noteFont}
       fontSize="16"
       fontWeight="600"
       fill="#112e40"
@@ -102,8 +129,6 @@ export const Drawing = memo(function Drawing({
       })}
       {p.textBoxes.map((t) => {
         const { x, y } = project(t, angled)
-        const left =
-          t.textAlign === "center" ? t.width / 2 : t.textAlign === "right" ? t.width - t.padding : t.padding
         return (
           <g key={t.id} {...handle(t.id)} transform={`translate(${x} ${y})`}>
             <rect
@@ -114,19 +139,7 @@ export const Drawing = memo(function Drawing({
               stroke={t.borderColor}
               strokeWidth={t.borderWidth}
             />
-            <text
-              fontWeight="400"
-              fontSize={t.fontSize}
-              textAnchor={t.textAlign === "center" ? "middle" : t.textAlign === "right" ? "end" : "start"}
-              fill={t.textColor}
-              xmlSpace="preserve"
-            >
-              {t.content.split("\n").map((line, i) => (
-                <tspan key={i} x={left} y={t.padding + t.fontSize * (1 + 1.3 * i)}>
-                  {line}
-                </tspan>
-              ))}
-            </text>
+            <NoteText t={t} />
           </g>
         )
       })}

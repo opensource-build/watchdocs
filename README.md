@@ -75,7 +75,7 @@ Plans can be up to **5 MiB**, **8,192 pixels per side** and **16 megapixels**. O
 | Region | Plan note |
 | --- | --- |
 | ![Region inspector for the dashed controlled access area around the switch](public/screenshots/region-v2.0.0.png) | ![Note inspector and a yellow field note in reception about PoE load and the service loop](public/screenshots/plan-note-v2.0.0.png) |
-| Choose **Region** and click to place the upper-left corner. Name the area, adjust its width and height and choose a solid or dashed boundary. | Use **Note** to attach instructions to a location. Here the reception note calls for a 2 m service loop. Its text, colors and size are part of the saved survey. |
+| Choose **Region** and click to place the upper-left corner. Name the area, adjust its width and height and choose a solid or dashed boundary. | Use **Note** to attach instructions to a location. Here the reception note calls for a 2 m service loop. Text wraps in the drawing and SVG. If you see an ellipsis or the box is too small for a line, enlarge it or reduce the font size. Survey JSON keeps the full text, colors and size. |
 
 With the canvas focused, press **V** to select, **H** to pan, **C** to connect, **T** to place a note and **R** to mark a region. Use **+** and **−** to zoom and **0** to fit. **Grid** shows alignment guides, **Snap** aligns objects and **Lock pan** holds the view steady.
 
