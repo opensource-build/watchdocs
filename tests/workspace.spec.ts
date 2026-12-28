@@ -563,3 +563,36 @@ test("the field guide, structured answers and crawler files agree", async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
 })
+
+test("mixed paragraph alignment survives reopening the HTML note", async ({ page, context }) => {
+  await click(page, "Notes")
+  const field = page.getByLabel("Field notes")
+  const paragraphs = field.locator("p")
+  const alignment = ["left", "center", "right"]
+  for (const [i, direction] of alignment.entries()) {
+    await paragraphs.nth(i).click()
+    await click(page, "Align " + direction)
+  }
+  const reopened = await context.newPage()
+  await reopened.setContent(await getFile(page, "Save to Device"))
+  const styles = (p: Page) => p.locator("p").evaluateAll(nodes => nodes.map(n => getComputedStyle(n).textAlign))
+  expect(await styles(reopened)).toEqual(alignment)
+  await expect(reopened.locator("b")).toContainText("CAM-01 กล้องหน้าประตู")
+  await expect(reopened.locator("li")).toHaveCount(3)
+  await expect(field.locator("h2")).toHaveCSS("text-align", "left")
+  for (const [i, direction] of alignment.entries()) {
+    await expect(paragraphs.nth(i)).toHaveCSS("text-align", direction)
+  }
+})
+
+test("HTML export keeps table spans and list numbering while filtering links and CSS", async ({ page }) => {
+  await click(page, "Preview")
+  await click(page, "HTML")
+  await page.getByRole("textbox", { name: "Document source" }).fill(
+    '<table><tr><td colspan="2" rowspan="3" align="right">Port</td></tr></table>' +
+    '<ol start="7"><li style="color:red"><a href="local.pdf">Camera</a></li></ol>',
+  )
+  const html = await getFile(page, "Export filtered HTML")
+  for (const attr of ['colspan="2"', 'rowspan="3"', 'align="right"', 'start="7"']) expect(html).toContain(attr)
+  expect(html).not.toMatch(/style=|href=/)
+})

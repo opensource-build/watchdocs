@@ -60,6 +60,8 @@ export function FastNote() {
   }
 
   const refreshActive = () => {
+    const center = document.queryCommandState("justifyCenter")
+    setAlign(center ? "center" : document.queryCommandState("justifyRight") ? "right" : "left")
     setActive({
       bold: document.queryCommandState("bold"),
       italic: document.queryCommandState("italic"),
@@ -68,15 +70,23 @@ export function FastNote() {
   }
 
   const handleAlign = (a: "left" | "center" | "right") => {
-    setAlign(a)
     exec(a === "left" ? "justifyLeft" : a === "center" ? "justifyCenter" : "justifyRight")
   }
 
   const handleSave = () => {
-    const html = formatted(editorRef.current?.innerHTML ?? "")
+    const copy = editorRef.current?.cloneNode(true) as HTMLDivElement | undefined
+    if (!copy) return
+    // Keep paragraph alignment without allowing arbitrary CSS through the HTML filter.
+    copy.querySelectorAll<HTMLElement>("[style]").forEach((block) => {
+      const direction = block.style.textAlign
+      if (["left", "center", "right"].includes(direction)) block.setAttribute("align", direction)
+    })
+    const html = formatted(copy.innerHTML)
     const blob = new Blob(
       [
-        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title></head><body style="font-family:${fontFamily.replace(/^var\([^)]+\), /, "")};font-size:${fontSize}px;text-align:${align};padding:2rem;">${html}</body></html>`,
+        `<!doctype html><html><head><meta charset="utf-8"><title>Fast-Note</title>
+<style>[align=left]{text-align:left}[align=center]{text-align:center}[align=right]{text-align:right}</style>
+</head><body style="font-family:${fontFamily.replace(/^var\([^)]+\), /, "")};font-size:${fontSize}px;text-align:left;padding:2rem;">${html}</body></html>`,
       ],
       { type: "text/html" },
     )
@@ -249,7 +259,7 @@ export function FastNote() {
                 fontFamily,
                 fontSize: `${fontSize}px`,
                 lineHeight: 1.6,
-                textAlign: align,
+                textAlign: "left",
               }}
             />
           </div>

@@ -11,6 +11,8 @@ export function formatted(source: string, markdown = false) {
     ALLOWED_ATTR: ["align", "colspan", "rowspan", "start", "title", "href"],
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
+    // Only href is a URL. Structural attributes must survive the HTTPS/HTTP filter.
+    ADD_URI_SAFE_ATTR: ["align", "colspan", "rowspan", "start"],
     ALLOWED_URI_REGEXP: /^https?:\/\//i,
   })
 }
