@@ -2,6 +2,8 @@
 
 ## WatchDocs v2.0.0
 
+The latest [verification](QA.md) covers the discovery changes following 2e26b0f, including the static guide, local branding and opt-in indexing. The clean run passed 22 Node tests and 13 Chromium cases. Use [discovery settings](DISCOVERY.md) for the optional public origin.
+
 The [root README](../README.md) is the feature tour. The [index](screenshots/README.md) links to original PNGs under `public/screenshots/`. The package and container tag use 2.0.0. Serialized survey versions remain 1.0 for legacy input and 2.0 for current files. This is a local candidate.
 
 ## Earlier development checkpoints
@@ -13,16 +15,16 @@ The [root README](../README.md) is the feature tour. The [index](screenshots/REA
 - Gate 3 review. Independent recheck met the nine-category threshold at 1440, 1280 and 390. Additional 320 px automation flagged Notes scroll focus. Added an explicit focusable region and moved actions outside the scrolling area. Retest with all four widths.
 - Gates 4 and 5 in progress. Fixed order traversal, dangling edges and export of the placeholder field. Added real Node and production Playwright tests. Both final advisory runs returned zero matches. Next step is the full clean install and capture pass.
 - Gate 3 completed. Independent reviewer repeated the phone panel and notes checks at 320 and 390 px. All nine scores met the threshold. The last focus correction removes a deferred callback that could steal focus from the next action.
-- Gate 4 completed. The application source at c0cd6a8 passed 19 model cases, 11 production browser scenarios and all configured static checks. The separate timing harness was corrected to verify actual movement and zoom and ran five paired samples.
+- Gate 4 completed. A clean checkout with the same application source as c0cd6a8 passed 19 model cases, 11 production browser scenarios and all configured static checks. The separate timing harness was corrected to verify actual movement and zoom and ran five paired samples.
 - Gate 5 completed. Reviewed package changes and published records, performed the limited tracked-tree check, reran both npm advisory commands and obtained a read-only recheck of the defensive changes.
 - Gate 6. Reviewed 31 production screenshots and the two downloaded SVGs. The screenshot driver waits for stale feedback to disappear and retains relevant Save, Open and SVG feedback.
 - Gate 7. Review the [gate decision](../RELEASE-READINESS.md) with the [test log](evidence/checks.txt) and [security scope](SECURITY.md). This candidate has no publication, deployment or remote changes.
 
 ## Reproduce
 
-Repository `https://github.com/opensource-build/watchdocs.git`, branch candidate/watchdocs-v2-publication based on main at b4d255901e6ebff2a7326a06ca1008738379971f. Original gate evidence covers the application source at c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. Later commits contain the timing driver fix, documentation, v2.0.0 metadata and updated screenshot coverage.
+Repository `https://github.com/opensource-build/watchdocs.git`. The candidate branch `candidate/watchdocs-v2-publication` starts at `b4d255901e6ebff2a7326a06ca1008738379971f`. Earlier verification used the source tree represented by `c0cd6a8`. Later work updated the timing driver, gallery and search metadata.
 
-From a clean checkout, run `npm ci --ignore-scripts`. Use Node 24 and npm 11. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
+From a clean candidate checkout, run `npm ci --ignore-scripts`. Use Node 24 and npm 11. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
 
 ```sh
 npm run typecheck && npm run lint && npm test
@@ -35,12 +37,13 @@ npm start
 
 For bundled Chromium, use `npx playwright install chromium` after dependency installation, then omit CHROMIUM_PATH. The browser suite expects an unused port 3360. Only set WATCHDOCS_TEST_PORT for a controlled local build. The configured override permits reusing an existing server. WATCHDOCS_CAPTURE=1 regenerates the gallery and sample SVGs. Review any new captures before committing.
 
-Inspect changes from the baseline in this checkout.
+Inspect the candidate changes from the baseline with these commands.
 
 ```sh
 git rev-parse HEAD
 git diff --stat b4d2559 HEAD
 git diff --name-status b4d2559 HEAD
+git ls-files
 ```
 
 ## Map for maintainers

@@ -2,6 +2,11 @@
 
 ## v2.0.0 · Unreleased
 
+- Allow a trusted CA bundle during container builds, make public assets readable by the runtime user and keep health checks on loopback. Correct the manifest icon size to match the 1024 × 1024 PNG.
+- Restore the README cover, tagline, badges and topic links. Include a separate social preview and [repository settings](docs/DISCOVERY.md).
+- Add a static field guide, visible FAQs, structured software and source details, a plain-text reference and opt-in public indexing. The default build needs no domain.
+- Remove nonessential metadata from the embedded sample plan and verify the generated images without changing their decoded pixels.
+
 - Set the package and container image version to 2.0.0. Saved surveys still use format 2.0.
 - Add a [feature tour](README.md) with 40 captioned browser screenshots covering both themes, four tools and desktop and phone layouts. The [capture script](tests/workspace.spec.ts) uses the package version in every gallery filename.
 

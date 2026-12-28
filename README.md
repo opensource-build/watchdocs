@@ -1,8 +1,30 @@
+![WatchDocs v2.0.0 · An angled floor plan connects two cameras, a recorder and an access point to a network switch](public/branding/cover-v2.0.0.png)
+
 # WatchDocs v2.0.0
 
-Plan a camera installation, trace each cable to a switch port and hand the next technician a drawing they can reopen. WatchDocs runs in a browser and includes a field notebook, document previews and a local workflow simulator.
+**Map the site. Trace every cable. Hand over an editable plan.**
 
-[Survey](#survey) · [Save and open](#save-and-open) · [Preview](#preview) · [Notes](#notes) · [Automation](#automation) · [Mobile](#mobile) · [Run locally](#run-locally)
+[![Version 2.0.0](public/branding/badge-version-v2.0.0.png)](CHANGELOG.md)
+[![Status · Candidate](public/branding/badge-status-v2.0.0.png)](RELEASE-READINESS.md)
+[![MIT license](public/branding/badge-license-v2.0.0.png)](LICENSE)
+[![Next.js 16](public/branding/badge-next-v2.0.0.png)](package.json)
+[![Node.js 24](public/branding/badge-node-v2.0.0.png)](#run-locally)
+[![Docker Compose](public/branding/badge-docker-v2.0.0.png)](DEPLOYMENT.md)
+
+WatchDocs is an open-source network diagram and CCTV site survey tool for installers and network engineers. Place cameras on a floor plan, label switch ports and save the entire survey as a portable JSON file. It runs in a browser with a local Next.js server.
+
+[Quick start](#run-locally) · [Survey](#survey) · [Save and open](#save-and-open) · [Preview](#preview) · [Notes](#notes) · [Automation](#automation) · [Mobile](#mobile) · [FAQ](#frequently-asked-questions)
+
+## What can I do with WatchDocs?
+
+- **Survey** draws cable routes in 2D for review in 2.5D. Save editable JSON with the plan embedded or export an SVG drawing.
+- **Preview** shows a Markdown port table or a filtered HTML schedule. Export Markdown source or filtered HTML.
+- **Notes** formats field logs and checklists. Save HTML or share plain text.
+- **Automation** simulates workflow order locally and saves a JSON snapshot. It sends no messages or requests.
+
+**Topics** · [Network diagrams](https://github.com/topics/network-diagram) · [CCTV](https://github.com/topics/cctv) · [Site surveys](https://github.com/topics/site-survey) · [Floor plans](https://github.com/topics/floor-plan) · [Network topology](https://github.com/topics/network-topology) · [Markdown preview](https://github.com/topics/markdown-preview) · [Self-hosting](https://github.com/topics/self-hosted)
+
+## East Annex walkthrough
 
 ![Angled East Annex plan with two cameras, switch SW-01, recorder, access point and labeled cables](public/screenshots/angled-v2.0.0.png)
 
@@ -62,7 +84,7 @@ With the canvas focused, press **V** to select, **H** to pan, **C** to connect, 
 | Save an editable survey | Reopen the survey |
 | --- | --- |
 | ![JSON download notification above the edited plan](public/screenshots/save-v2.0.0.png) | ![Project opened notification with the edited camera and restored zoom](public/screenshots/open-v2.0.0.png) |
-| In 2D, choose **Save** to download `watchdocs.json`. It embeds the plan, equipment properties, cable routes, annotations and viewport. Check the download before closing the tab. | Choose **Open** in a fresh tab, pick the file and confirm replacement. The edited camera label and zoom return. Use **Fit** on a different display. |
+| In 2D, choose **Save** to download the JSON file. It embeds the plan, equipment properties, cable routes, annotations and viewport. Check the download before closing the tab. | Choose **Open** in a fresh tab, pick the file and confirm replacement. The edited camera label and zoom return. Use **Fit** on a different display. |
 
 | Recover from a bad file | Export a drawing |
 | --- | --- |
@@ -117,17 +139,27 @@ WatchDocs **v2.0.0** writes survey format `2.0`. Older `1.0` surveys open with d
 
 ### Inspect a survey on a phone
 
-| Fit the plan | Zoom in | Edit equipment | Review in 2.5D |
-| --- | --- | --- | --- |
-| ![390 pixel survey overview with the complete plan fitted to the screen](public/screenshots/survey-390-v2.0.0.png) | ![390 pixel close view of the drawing after five zoom steps](public/screenshots/zoom-390-v2.0.0.png) | ![390 pixel camera inspector with a bilingual label](public/screenshots/inspector-390-v2.0.0.png) | ![390 pixel read-only oblique view](public/screenshots/angled-390-v2.0.0.png) |
-| Use **Fit** to see all five devices before choosing a room. | Enlarge the plan and pan to read port labels. | Select the camera and open **Edit** to change its fields. | Pan the projected floor plan and return to 2D to edit. |
+| Fit the plan | Zoom in |
+| --- | --- |
+| ![390 pixel survey overview with the complete plan fitted to the screen](public/screenshots/survey-390-v2.0.0.png) | ![390 pixel close view of the drawing after five zoom steps](public/screenshots/zoom-390-v2.0.0.png) |
+| Use **Fit** to see all five devices before choosing a room. | Enlarge the plan and pan to read port labels. |
+
+| Edit equipment | Review in 2.5D |
+| --- | --- |
+| ![390 pixel camera inspector with a bilingual label](public/screenshots/inspector-390-v2.0.0.png) | ![390 pixel read-only oblique view](public/screenshots/angled-390-v2.0.0.png) |
+| Select the camera and open **Edit** to change its fields. | Pan the projected floor plan and return to 2D to edit. |
 
 ### Read, record and simulate
 
-| Markdown | HTML | Notes | Automation |
-| --- | --- | --- | --- |
-| ![Mobile Markdown editor stacked above its rendered document](public/screenshots/preview-390-v2.0.0.png) | ![Mobile HTML source and filtered camera schedule](public/screenshots/html-390-v2.0.0.png) | ![Mobile field notebook with formatting tools and save controls](public/screenshots/notes-390-v2.0.0.png) | ![Mobile workflow canvas with the simulation report open](public/screenshots/automation-390-v2.0.0.png) |
-| Check the port table below the source. | Compare the fragment with the filtered result. | Scroll the checklist and save a copy from the bottom bar. | Read the traversal order. **Nodes** and **Inspect** open panels. |
+| Markdown | HTML |
+| --- | --- |
+| ![Mobile Markdown editor stacked above its rendered document](public/screenshots/preview-390-v2.0.0.png) | ![Mobile HTML source and filtered camera schedule](public/screenshots/html-390-v2.0.0.png) |
+| Check the port table below the source. | Compare the fragment with the filtered result. |
+
+| Notes | Automation |
+| --- | --- |
+| ![Mobile field notebook with formatting tools and save controls](public/screenshots/notes-390-v2.0.0.png) | ![Mobile workflow canvas with the simulation report open](public/screenshots/automation-390-v2.0.0.png) |
+| Scroll the checklist and save a copy from the bottom bar. | Read the traversal order. **Nodes** and **Inspect** open panels. |
 
 <details>
 <summary>More screen sizes · 1280 px laptop and 320 px phone</summary>
@@ -137,14 +169,41 @@ WatchDocs **v2.0.0** writes survey format `2.0`. Older `1.0` surveys open with d
 | ![Laptop view of the 2D survey at 1280 by 760](public/screenshots/survey-1280-v2.0.0.png) | ![Laptop angled review at 1280 by 760](public/screenshots/angled-1280-v2.0.0.png) |
 | The library remains open beside the fitted plan. | Review uses the width of the workspace for the projected drawing. |
 
-| Overview | Detail | Inspector | Review |
-| --- | --- | --- | --- |
-| ![320 pixel survey with compact controls](public/screenshots/survey-320-v2.0.0.png) | ![Magnified drawing on a 320 pixel viewport](public/screenshots/zoom-320-v2.0.0.png) | ![Device fields in a 320 pixel inspector](public/screenshots/inspector-320-v2.0.0.png) | ![Projected survey fitted to a 320 pixel viewport](public/screenshots/angled-320-v2.0.0.png) |
-| Fit the plan between the compact toolbars. | Zoom to inspect one cable run at a time. | Scroll the panel to reach the lower fields. | Check the layout in the read-only view. |
+| Overview | Detail |
+| --- | --- |
+| ![320 pixel survey with compact controls](public/screenshots/survey-320-v2.0.0.png) | ![Magnified drawing on a 320 pixel viewport](public/screenshots/zoom-320-v2.0.0.png) |
+| Fit the plan between the compact toolbars. | Zoom to inspect one cable run at a time. |
+
+| Inspector | Review |
+| --- | --- |
+| ![Device fields in a 320 pixel inspector](public/screenshots/inspector-320-v2.0.0.png) | ![Projected survey fitted to a 320 pixel viewport](public/screenshots/angled-320-v2.0.0.png) |
+| Scroll the panel to reach the lower fields. | Check the layout in the read-only view. |
 
 </details>
 
 [Full screenshot index](docs/screenshots/README.md) · [Interaction and layout review](docs/UI.md)
+
+## Frequently asked questions
+
+### How do I document a CCTV installation on a floor plan?
+
+Choose **New survey**, upload the plan through **Plan** and add a camera and a switch from **Equipment**. Select **Connect**, click both devices in order and label the cable with the switch and port. Try it with the [East Annex project](public/east-annex.json) or follow the [field guide](docs/GUIDE.md).
+
+### Which file should I send to the next installer?
+
+Send the saved survey JSON for editing. It includes the original plan image and equipment details. For a drawing the recipient can view without WatchDocs, export SVG. Check the labels and site information before sharing either file.
+
+### Does WatchDocs calculate camera coverage or cable length?
+
+The drawing uses image pixels as units. The 2.5D projection helps review placement. Verify distances and optical coverage on site.
+
+### Do I need a database or cloud account?
+
+No. The workspace runs locally without an account or database. Switching tools keeps drafts in the current tab. Save each tool's work before closing or reloading.
+
+### Can I run a workflow or reopen every export?
+
+Automation simulates graph order without executing scripts, requests or conditions. Only the survey JSON has an import path. Workflow snapshots, exported notes and rendered drawings are for sharing and reference.
 
 ## Run locally
 
@@ -157,7 +216,7 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). To try a handoff, move CAM-01, choose **Save**, then **Open** the downloaded JSON in a second tab. Check that C-01 still ends at switch port P08.
+Open the [workspace](http://localhost:3000) or the [local guide and FAQ](http://localhost:3000/guide). To try a handoff, move CAM-01, choose **Save**, then **Open** the downloaded JSON in a second tab. Check that C-01 still ends at switch port P08.
 
 **Save before closing the tab.** Drafts stay in memory when you switch tools. Reloading or closing the page discards them. Only Survey can reopen its download. Project files contain the plan and device details in plain form. Store them like other site records.
 
@@ -177,11 +236,11 @@ Playwright starts the production build on loopback port 3360. With Chromium inst
 
 ### Architecture and limits
 
-A single Next.js App Router page keeps each visited tool mounted. React edits survey objects in drawing coordinates. The 2D editor, angled review and SVG export share one renderer. Zod validates project files. Marked and DOMPurify handle document previews.
+The Next.js workspace keeps each visited tool mounted. A separate, static guide explains the file formats and installation workflow. React edits survey objects in drawing coordinates. The 2D editor, angled review and SVG export share one renderer. Zod validates project files. Marked and DOMPurify handle document previews.
 
 The angled view is schematic. There is no optical coverage calculation, automatic cable avoidance, undo history, autosave or multi-user sync. Mobile screenshots use Chromium viewports. Real devices and other browser engines still need verification.
 
-[Architecture and formats](docs/ARCHITECTURE.md) · [Changes](CHANGELOG.md) · [Verification](docs/QA.md) · [Defensive review](docs/SECURITY.md) · [Release status](RELEASE-READINESS.md)
+[Architecture and formats](docs/ARCHITECTURE.md) · [Changes](CHANGELOG.md) · [Verification](docs/QA.md) · [Defensive review](docs/SECURITY.md) · [Release status](RELEASE-READINESS.md) · [Repository topics and search settings](docs/DISCOVERY.md)
 
 ## License
 

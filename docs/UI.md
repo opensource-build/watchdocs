@@ -1,5 +1,11 @@
 # Interface review
 
+## Discovery revision · 2026-12-28 UTC
+
+A separate read-only reviewer flagged a clipped README summary at 320 px. Four short descriptions now replace that table. Mobile screenshot groups use pairs and the save caption wraps on a small screen. The reviewer confirmed the summary at 320 and 390 px. A local Marked and Chromium check decoded 47 README images and measured both page and individual table widths at 320, 390 and 1280 px without horizontal overflow. The guide and branding were reviewed at phone and desktop widths. These checks used local renders. GitHub's native apps may lay out Markdown differently.
+
+## Earlier workspace assessment
+
 Three passes covered the main implementation, revalidation and a targeted focus check. An independent read-only Codex reviewer used headless Chromium with synthetic content. The implementer also reviewed screenshots and exercised controls with Playwright and axe-core. The numeric ratings below are the reviewer's judgments. They are not a human usability study or a claim of conformance.
 
 | Category | First → recheck | Evidence |

@@ -2,11 +2,28 @@
 
 The package and container image use 2.0.0. The survey file format remains 2.0. See the [feature tour](README.md), [screenshot index](docs/screenshots/README.md) and [verification log](docs/QA.md). No push, tag, deployment or public release.
 
-The [v2.0.0 check log](docs/evidence/checks-v2.0.0.txt) records successful type checking, lint, 20 Node tests, production build and 12 browser scenarios. The current gallery contains 40 images. The historical review below is limited to its original scope.
+## Discovery revision · 2026-12-28 UTC
+
+**PASS for local candidate verification** for the discovery changes following `2e26b0f`. The decision covers the file-based workflows in Linux Chromium. Public hosting, remote changes and wider platform support remain outside this decision.
+
+| Gate | Result | Basis for this revision |
+| --- | --- | --- |
+| 0 · Baseline | PASS | Retained the [original baseline](docs/QA.md) at b4d2559. |
+| 1 · Persistence | PASS | Clean-profile restore, edited JSON and image equality, legacy input and atomic rejection passed in the [fresh run](docs/evidence/checks-discovery.txt). |
+| 2 · Drawing and review | PASS | Read-only 2.5D and both SVG downloads passed. Both regenerated SVGs matched the checked examples byte for byte. |
+| 3 · Usability | PASS | [UI review](docs/UI.md) covers the mobile README correction and the guide. The workspace passed 28 automated accessibility states across four widths. |
+| 4 · Engineering | PASS | Clean installation, typecheck, lint, 22 Node cases, production build and 13 Chromium scenarios passed. The opt-in guide case also passed on a separate local build. [QA details](docs/QA.md). |
+| 5 · Defensive checks | PASS | [Both npm reports](docs/SECURITY.md) refreshed with zero matches. No lock changes. Default crawler restrictions and static data reviewed. |
+| 6 · Documentation | PASS | [Feature tour](README.md) and [index](docs/screenshots/README.md) cover 40 captures. Local links, image decoding, both themes, [discovery settings](docs/DISCOVERY.md) and FAQ consistency checked. |
+| 7 · Final review | PASS | Separate read-only Codex passes covered presentation, engineering and defensive controls. The implementer reconciled the pending files, tests, image comparisons and earlier evidence. The visual reviewer rechecked the corrected mobile summary. |
+
+The [container checks](docs/QA.md#container-verification) passed on local Linux with an optional trusted CA bundle. The final image started as a non-root user and reported healthy. Compose configuration was checked without starting the stack. Real devices, other browser engines, screen readers and maximum-size loads remain unverified. Refresh advisories before distribution.
+
+The prior [gallery log](docs/evidence/checks-v2.0.0.txt) records 20 Node and 12 browser cases before the discovery tests. Historical gates, timings and reviewer scores below retain their original scope.
 
 ## Earlier development gate decision
 
-**PASS for the scoped development cycle** on 2026-12-27 UTC. The original clean production build used the application source at c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. The following table records those checks. The gallery links point to the corresponding views in the current tour. The earlier timing results and advisory checks apply to the original run.
+**PASS for the scoped development cycle** on 2026-12-27 UTC. The original clean production build used the application source represented by c0cd6a8a3dbffad7c41bb9bb8cd90de01ca97e81. The following table records those checks. The gallery links point to the corresponding views in the current tour. The earlier timing results and advisory checks apply to the original run.
 
 | Gate | Result | Evidence |
 | --- | --- | --- |
@@ -23,7 +40,7 @@ The [v2.0.0 check log](docs/evidence/checks-v2.0.0.txt) records successful type 
 
 Separate read-only Codex reviewers covered visual design and interaction, functional engineering, and defensive control changes. The implementer corrected issues and reran the checks. Reviewers rechecked the equipment and workflow regressions, export filtering and phone focus. The final mobile pass at 320×640 and 390×844 confirmed panel dismissal, keyboard activation of preview, scrolling to the final note line, Tab to Save and HTML download. These are agent reviews, without external human or penetration-test endorsement.
 
-## Scope of the decision
+## Scope of the earlier decision
 
 - Modern desktop Chromium on isolated Linux with narrow viewports. Device hardware, native share sheets, other engines, screen readers and container builds remain unverified.
 - File-based persistence. Save before leaving. Browser warnings can be suppressed by the browser. Downloads are unencrypted and their final location is outside the app's control. Other tools do not reopen their exports.

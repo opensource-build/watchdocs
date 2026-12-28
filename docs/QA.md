@@ -2,6 +2,22 @@
 
 ## WatchDocs v2.0.0
 
+### Discovery candidate · 2026-12-28 UTC
+
+A fresh source copy with the discovery changes following 2e26b0f passed a clean install with scripts disabled, typecheck, lint, **22 Node tests**, the production build and **13 Chromium cases**. All six commands exited 0. No tests skipped. See the [sanitized log](evidence/checks-discovery.txt) for commands, results and warnings. The guide case checks crawler responses, social metadata, structured answers and the visible FAQ. The reserved HTTPS origin test ran separately on loopback and counts as a repeat of that case.
+
+- The clean capture pass regenerated all 40 gallery views and both SVGs outside the working tree. Both SVGs and 28 PNGs matched byte for byte. Eleven other frames differed in at most 0.057% of pixels. The empty workflow grid shifted after a zoom operation (4.89% of pixels differed). Visual comparison confirmed the same empty canvas, controls and trigger guidance. Original captures retained.
+- The existing 28 workspace accessibility states ran across four widths. Additional guide checks at 390 and 1280 px found no violations under the selected axe rules. All eight branding files matched the server responses. See [interface review](UI.md).
+- The README layout and manifest icon size were corrected during verification. A repeat of the 22 Node cases passed and the declared 1024 × 1024 size matched the PNG header. These static files do not change the compiled editor.
+
+### Container verification
+
+The first image build failed because the base image lacked the local network CA. Node trust alone fixed npm but the font downloader needed the system PEM bundle too. The [optional BuildKit mount](../DEPLOYMENT.md) serves both with TLS validation enabled. The first start failed with EACCES on the private-mode screenshot directory. Copying public assets with the runtime user's ownership fixed startup. The original wget check followed the environment proxy for loopback. The updated check uses a direct connection to 127.0.0.1.
+
+The final image ran as UID 1001 without a network connection or published ports. The build mount was absent. Nine paths returned the expected content and status. Docker reported healthy and the disposable container was stopped. Compose configuration parsed successfully. No Compose stack, Traefik routing, other architecture or public service was tested.
+
+### Earlier v2.0.0 gallery pass
+
 The package, lockfile root, browser title and container metadata now use version 2.0.0. No dependency version or serialized survey version changed. The [feature tour](../README.md) and [image index](screenshots/README.md) point to the same set of 40 production captures in [public/screenshots](../public/screenshots/).
 
 [Command log](evidence/checks-v2.0.0.txt) from the local candidate with Node 24 and system Chromium. Type checking, lint, 20 Node tests, production build and 12 Playwright cases all exited 0. Capture mode used `CHROMIUM_PATH=/usr/bin/chromium WATCHDOCS_CAPTURE=1 npm run e2e`. The four browser widths cover 28 automated accessibility states. Module detection and terminal color warnings were non-fatal.
@@ -30,7 +46,7 @@ Linux x64, Node 24.22.3, npm 11.19.1, Next 16.2.0, Chromium 156.0.8078.79. npm c
 
 ## Earlier candidate results
 
-Clean checkout with the application source of c0cd6a8 on the candidate branch. Same Cloud machine and runtime versions as the baseline. Installed Next 16.5.3, Playwright 1.66.1, axe-core 4.14.1. Chromium was selected with CHROMIUM_PATH=/usr/bin/chromium. The original capture pass produced 31 screenshots and the two SVG exports. See the [current image index](screenshots/README.md) for the v2.0.0 set. The clean pass used WATCHDOCS_TEST_PORT=3361 on an unused loopback port. The test command starts the standalone production server. See [sanitized command output](evidence/checks.txt).
+Clean checkout with the same application source as c0cd6a8 on the candidate branch. Same Cloud machine and runtime versions as the baseline. Installed Next 16.5.3, Playwright 1.66.1, axe-core 4.14.1. Chromium was selected with CHROMIUM_PATH=/usr/bin/chromium. The original capture pass produced 31 screenshots and the two SVG exports. See the [current image index](screenshots/README.md) for the v2.0.0 set. The clean pass used WATCHDOCS_TEST_PORT=3361 on an unused loopback port. The test command starts the standalone production server. See [sanitized command output](evidence/checks.txt).
 
 | Command | Exit | Observed result |
 | --- | --- | --- |

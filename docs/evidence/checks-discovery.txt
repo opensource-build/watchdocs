@@ -1,0 +1,191 @@
+2026-12-28 UTC · Node 24 · Linux · Chromium
+CHROMIUM_PATH=/usr/bin/chromium WATCHDOCS_CAPTURE=1, WATCHDOCS_SITE_URL unset
+START npm ci --ignore-scripts --no-fund --no-audit
+
+added 303 packages in 19s
+EXIT 0 npm ci --ignore-scripts --no-fund --no-audit
+START npm run typecheck
+
+> watchdocs@2.0.0 typecheck
+> tsc --noEmit
+
+EXIT 0 npm run typecheck
+START npm run lint
+
+> watchdocs@2.0.0 lint
+> eslint .
+
+EXIT 0 npm run lint
+START npm test
+
+> watchdocs@2.0.0 test
+> node --test tests/*.test.mjs
+
+(node:8505) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<checkout>/lib/discovery.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <checkout>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ indexing is opt-in and requires an HTTPS origin (1.827873ms)
+✔ private pages omit public URLs and public pages have unique canonicals and a real social card (1.357908ms)
+✔ the feature tour and index cover every versioned screenshot exactly once (57.793446ms)
+(node:8512) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<checkout>/lib/project.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <checkout>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ v2 exact portable bytes and all fields (21.028335ms)
+✔ v1 migrates the original exporter shape (4.062121ms)
+✔ rejects version (0.825335ms)
+✔ rejects missing (1.768132ms)
+✔ rejects duplicate (2.267884ms)
+✔ rejects missingEndpoint (1.202815ms)
+✔ rejects selfLink (1.278011ms)
+✔ rejects dimension (1.824468ms)
+✔ rejects opacity (3.150554ms)
+✔ rejects color (1.344143ms)
+✔ rejects zoom (1.412624ms)
+✔ rejects count (1.619071ms)
+✔ rejects label (0.833605ms)
+✔ rejects foreignField (1.048571ms)
+✔ delete cascades links and flow references immutably (1.974407ms)
+✔ routes share exact centers and label on bend (0.59828ms)
+✔ fit keeps angled and flat plan inside narrow viewport (1.088516ms)
+✔ graph order is independent of array order (0.289728ms)
+✔ empty, disconnected, incomplete and cyclic workflows explain failure (0.563478ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356.364335
+EXIT 0 npm test
+START npm run build
+
+> watchdocs@2.0.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.mjs took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.2s
+  Running TypeScript ...
+  Finished TypeScript in 7.4s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/7) ...
+  Generating static pages using 3 workers (1/7)
+  Generating static pages using 3 workers (3/7)
+  Generating static pages using 3 workers (5/7)
+✓ Generating static pages using 3 workers (7/7) in 298ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /guide
+├ ○ /llms.txt
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+
+○  (Static)  prerendered as static content
+
+EXIT 0 npm run build
+START npm run e2e
+
+> watchdocs@2.0.0 e2e
+> playwright test
+
+[WebServer] (node:8863) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:8875) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/workspace.spec.ts:89:1 › exact project, plan and edits survive download and clean-profile import (3.8s)
+  ✓   2 tests/workspace.spec.ts:148:1 › preview is derived, read-only and both SVGs decode (4.5s)
+  ✓   3 tests/workspace.spec.ts:166:1 › rejects invalid projects atomically and accepts v1 and empty (7.8s)
+  ✓   4 tests/workspace.spec.ts:229:1 › find equipment and inspect the survey annotations without changing connections (1.9s)
+  ✓   5 tests/workspace.spec.ts:252:1 › create, wire, route, annotate, hide and recover equipment (2.3s)
+  ✓   6 tests/workspace.spec.ts:297:1 › Markdown, HTML and notes keep separate drafts and export real content (11.2s)
+  ✓   7 tests/workspace.spec.ts:360:1 › automation simulation, configuration, duplicate, links and deletion (11.4s)
+  ✓   8 tests/workspace.spec.ts:416:3 › keyboard, rendering and WCAG checks at 1440 (4.3s)
+  ✓   9 tests/workspace.spec.ts:416:3 › keyboard, rendering and WCAG checks at 1280 (6.0s)
+  ✓  10 tests/workspace.spec.ts:416:3 › keyboard, rendering and WCAG checks at 390 (6.9s)
+  ✓  11 tests/workspace.spec.ts:416:3 › keyboard, rendering and WCAG checks at 320 (5.4s)
+  ✓  12 tests/workspace.spec.ts:474:1 › equipment locks, plan grid, object index, keyboard pan tools and reload (2.8s)
+  ✓  13 tests/workspace.spec.ts:514:1 › the field guide, structured answers and crawler files agree (1.8s)
+
+  13 passed (1.2m)
+EXIT 0 npm run e2e
+
+Earlier opt-in check · WATCHDOCS_SITE_URL=https://watchdocs.test · local server only
+
+> watchdocs@2.0.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.mjs took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 986ms
+  Running TypeScript ...
+  Finished TypeScript in 5.2s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/7) ...
+  Generating static pages using 3 workers (1/7)
+  Generating static pages using 3 workers (3/7)
+  Generating static pages using 3 workers (5/7)
+✓ Generating static pages using 3 workers (7/7) in 251ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /guide
+├ ○ /llms.txt
+├ ○ /robots.txt
+└ ○ /sitemap.xml
+
+
+○  (Static)  prerendered as static content
+
+
+> watchdocs@2.0.0 e2e
+> playwright test -g field guide
+
+[WebServer] (node:5443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:5467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/workspace.spec.ts:514:1 › the field guide, structured answers and crawler files agree (1.9s)
+
+  1 passed (6.6s)
+
+EXIT 0 npm audit --json
+EXIT 0 npm audit --omit=dev --json
+EXIT 0 docker compose config -q
+
+Local Docker checks · build_ca is an external trusted PEM CA bundle
+EXIT 0 docker build --secret id=build_ca,src="$SSL_CERT_FILE" -t watchdocs:local-check .
+Image sha256:0421687e1a2da287afbe2cba8e536a619ae5a512ca8f4618b970fdd56d81a153
+Smoke test · docker run --rm -d --network none watchdocs:local-check
+uid 1001 build mount absent
+/ 200
+/guide 200
+/robots.txt 200
+/sitemap.xml 404
+/llms.txt 200
+/manifest.json 200
+/east-annex.json 200
+/screenshots/editor-v2.0.0.png 200
+/branding/cover-v2.0.0.png 200
+Connecting to 127.0.0.1:3355 (127.0.0.1:3355)
+remote file exists
+EXIT 0 smoke check with the image health command
+Separate run with --health-interval=2s · healthy, docker stop exited 0

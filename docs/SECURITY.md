@@ -1,5 +1,13 @@
 # Defensive review
 
+## Discovery revision · 2026-12-28 UTC
+
+Both npm audit commands in the table below exited 0 again. Their reports matched the saved candidate JSON byte for byte. The lock and manifest are unchanged from 2e26b0f. All 364 dependency entries have registry.npmjs.org URLs and integrity fields. The earlier 56-record comparison remains dated to its original review. These checks cover npm advisories, without a container OS or historical secrets scan.
+
+A separate read-only reviewer confirmed the local indexing defaults and the use of static public data for structured answers. The guide and software schemas escape less-than characters before inline serialization. The [browser checks](evidence/checks-discovery.txt) cover the default build and an explicit test origin. The guide never reads workspace drafts. Crawler instructions provide no authorization. Keep sensitive projects on a restricted installation.
+
+## Earlier application review
+
 **Scope and date** — 2026-12-27 UTC, the WatchDocs checkout, declared npm packages and isolated local production build with synthetic content. This is a review of defensive controls and published advisories. No remote target testing, execution of user content, customer data, credentials or deployments. No security guarantee.
 
 ## Published advisories and provenance

@@ -38,7 +38,7 @@ async function start(p: Page) {
     return r.abort()
   })
   await p.goto("/")
-  await expect(p).toHaveTitle(`WatchDocs v${version} — Network survey workspace`)
+  await expect(p).toHaveTitle(`WatchDocs v${version} — Network diagrams and CCTV site surveys`)
   await expect(p.locator("[data-device]")).toHaveCount(5)
   await expect(p.locator("output")).not.toHaveText("100%")
   await p.evaluate(() => document.fonts.ready)
@@ -509,4 +509,57 @@ test("equipment locks, plan grid, object index, keyboard pan tools and reload", 
   const clean = await save(page)
   expect(clean.devices).toEqual(demo.devices)
   expect(clean.connections).toEqual(demo.connections)
+})
+
+test("the field guide, structured answers and crawler files agree", async ({ page, request }) => {
+  const base = process.env.WATCHDOCS_SITE_URL?.trim().replace(/\/$/, "")
+  const scope = base ? "index, follow" : "noindex, nofollow"
+  const robots = await request.get("/robots.txt")
+  expect(robots.ok()).toBe(true)
+  const rules = await robots.text()
+  expect(rules).toContain(base ? "Allow: /" : "Disallow: /")
+  const sitemap = await request.get("/sitemap.xml")
+  if (base) {
+    expect(rules).toContain(`Sitemap: ${base}/sitemap.xml`)
+    expect(sitemap.ok()).toBe(true)
+    const xml = await sitemap.text()
+    expect(xml).toContain(`<loc>${base}/</loc>`)
+    expect(xml).toContain(`<loc>${base}/guide</loc>`)
+  } else {
+    expect(rules).not.toContain("Sitemap:")
+    expect(sitemap.status()).toBe(404)
+  }
+  const checkMetadata = async (path: string) => {
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", scope)
+    const canonical = page.locator('link[rel="canonical"]')
+    const card = page.locator('meta[property="og:image"]')
+    if (base) {
+      await expect(canonical).toHaveAttribute("href", base + path)
+      await expect(card).toHaveAttribute("content", `${base}/branding/social-preview-v${version}.png`)
+    } else {
+      await expect(canonical).toHaveCount(0)
+      await expect(card).toHaveCount(0)
+    }
+  }
+  await checkMetadata("/")
+  await page.goto("/guide")
+  await checkMetadata("/guide")
+  const data = await page.locator('script[type="application/ld+json"]').evaluateAll((tags) =>
+    tags.map((tag) => JSON.parse(tag.textContent!)),
+  )
+  expect(data.find((item) => item["@type"] === "SoftwareApplication").softwareVersion).toBe(version)
+  const entries = data.find((item) => item["@type"] === "FAQPage").mainEntity
+  expect(entries.length).toBeGreaterThan(0)
+  const llms = await request.get("/llms.txt")
+  expect(llms.headers()["content-type"]).toContain("text/plain")
+  const reference = await llms.text()
+  for (const entry of entries) {
+    await expect(page.getByRole("heading", { name: entry.name, exact: true })).toBeVisible()
+    await expect(page.getByText(entry.acceptedAnswer.text, { exact: true })).toBeVisible()
+    expect(reference).toContain(entry.acceptedAnswer.text)
+  }
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
 })

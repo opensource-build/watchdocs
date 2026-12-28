@@ -1,6 +1,6 @@
 # Architecture and interchange
 
-One statically generated Next.js page mounts the survey first. React Activity keeps visited views in memory while suspending hidden effects. The editor owns the model and transient tool, inspection and pointer state. Device artwork and the catalog remain separate from controls. Keyboard shortcuts belong to the focused canvas. Changing tools never writes a project to storage. Theme preferences may persist independently.
+The main Next.js page mounts the survey first. A separate static [field guide and search metadata](DISCOVERY.md) use public examples only. React Activity keeps visited views in memory while suspending hidden effects. The editor owns the model and transient tool, inspection and pointer state. Device artwork and the catalog remain separate from controls. Keyboard shortcuts belong to the focused canvas. Changing tools never writes a project to storage. Theme preferences may persist independently.
 
 ## File boundary
 
