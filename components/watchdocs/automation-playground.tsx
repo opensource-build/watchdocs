@@ -262,11 +262,12 @@ const SEED_EDGES: Edge[] = [
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 
-export function AutomationPlayground({ onEdit }: { onEdit: () => void }) {
+export function AutomationPlayground({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const [result, setResult] = useState<ReturnType<typeof simulate> | null>(null)
   const [palette, setPalette] = useState(false)
   const [nodes, setNodes] = useState<CanvasNode[]>(SEED_NODES)
   const [edges, setEdges] = useState<Edge[]>(SEED_EDGES)
+  const baseline = useRef(JSON.stringify({ nodes: SEED_NODES, edges: SEED_EDGES }))
   const [selectedId, setSelectedId] = useState<string | null>("n1")
   const [zoom, setZoom] = useState(85)
   const [panLocked, setPanLocked] = useState(false)
@@ -444,9 +445,9 @@ export function AutomationPlayground({ onEdit }: { onEdit: () => void }) {
   }, [selectedId, deleteNode])
 
   useEffect(() => {
-    if (nodes !== SEED_NODES || edges !== SEED_EDGES) onEdit()
+    onDirtyChange(JSON.stringify({ nodes, edges }) !== baseline.current)
     setResult(null)
-  }, [nodes, edges, onEdit])
+  }, [nodes, edges, onDirtyChange])
 
   const resetView = () => {
     const el = viewportRef.current
@@ -489,14 +490,18 @@ export function AutomationPlayground({ onEdit }: { onEdit: () => void }) {
   }, [nodes])
   const runWorkflow = () => setResult(simulate(nodes, edges))
   const saveWorkflow = () => {
-    download(
-      new Blob(
-        [JSON.stringify({ nodes, edges }, (key, value) => (key === "secret" ? undefined : value), 2)],
-        { type: "application/json" },
-      ),
-      "workflow.json",
-    )
-    toast.success("Snapshot download requested")
+    try {
+      download(
+        new Blob(
+          [JSON.stringify({ nodes, edges }, (key, value) => (key === "secret" ? undefined : value), 2)],
+          { type: "application/json" },
+        ),
+        "workflow.json",
+      )
+      toast.success("Snapshot download requested")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Download failed.")
+    }
   }
   const clearCanvas = () => {
     if (!confirm("Clear all workflow nodes?")) return

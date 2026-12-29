@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Code2, Download, Eye, FileText, Minus, Plus, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -42,9 +42,11 @@ const INITIAL_HTML = `<article>
 export function PreviewView({
   mode,
   onModeChange,
+  onDirtyChange,
 }: {
   mode: "markdown" | "html"
   onModeChange: (m: "markdown" | "html") => void
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const [markdown, setMarkdown] = useState(INITIAL_MARKDOWN)
   const [html, setHtml] = useState(INITIAL_HTML)
@@ -53,17 +55,25 @@ export function PreviewView({
   const value = mode === "markdown" ? markdown : html
   const onChange = mode === "markdown" ? setMarkdown : setHtml
 
+  useEffect(() => {
+    onDirtyChange(markdown !== INITIAL_MARKDOWN || html !== INITIAL_HTML)
+  }, [markdown, html, onDirtyChange])
+
   const handleExport = () => {
     const ext = mode === "markdown" ? "md" : "html"
     const source =
       mode === "html"
         ? '<!doctype html><meta charset="utf-8"><title>WatchDocs</title>' + formatted(value)
         : value
-    download(
-      new Blob([source], { type: mode === "html" ? "text/html" : "text/markdown" }),
-      "watchdocs-preview." + ext,
-    )
-    toast.success("Download requested")
+    try {
+      download(
+        new Blob([source], { type: mode === "html" ? "text/html" : "text/markdown" }),
+        "watchdocs-preview." + ext,
+      )
+      toast.success("Download requested")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Download failed.")
+    }
   }
 
   const handleShare = async () => {

@@ -1,5 +1,5 @@
 "use client"
-import { Activity, useEffect, useState } from "react"
+import { Activity, useCallback, useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { Navbar, type ViewKey } from "@/components/watchdocs/navbar"
 import { PlaygroundDiagram } from "@/components/watchdocs/playground-diagram"
@@ -26,7 +26,20 @@ export default function Page() {
   const [view, set] = useState<ViewKey>("diagram")
   const [visited, visit] = useState(new Set<ViewKey>())
   const [format, mode] = useState<"markdown" | "html">("markdown")
-  const [edited, dirty] = useState(false)
+  const [dirty, setDirty] = useState<Record<ViewKey, boolean>>({
+    diagram: false,
+    preview: false,
+    fastnote: false,
+    automation: false,
+  })
+  const reportDirty = useCallback((tool: ViewKey, value: boolean) => {
+    setDirty((current) => (current[tool] === value ? current : { ...current, [tool]: value }))
+  }, [])
+  const surveyDirty = useCallback((value: boolean) => reportDirty("diagram", value), [reportDirty])
+  const previewDirty = useCallback((value: boolean) => reportDirty("preview", value), [reportDirty])
+  const noteDirty = useCallback((value: boolean) => reportDirty("fastnote", value), [reportDirty])
+  const workflowDirty = useCallback((value: boolean) => reportDirty("automation", value), [reportDirty])
+  const edited = Object.values(dirty).some(Boolean)
   useEffect(() => {
     if (!edited) return
     const warn = (e: BeforeUnloadEvent) => {
@@ -48,24 +61,24 @@ export default function Page() {
           if (m) mode(m)
         }}
       />
-      <main className="relative flex-1 overflow-hidden" onInput={() => dirty(true)}>
+      <main className="relative flex-1 overflow-hidden">
         <h1 className="sr-only">WatchDocs engineering workspace</h1>
         <Activity mode={display("diagram")}>
-          <PlaygroundDiagram onEdit={() => dirty(true)} />
+          <PlaygroundDiagram onDirtyChange={surveyDirty} />
         </Activity>
         {visited.has("automation") && (
           <Activity mode={display("automation")}>
-            <Automation onEdit={() => dirty(true)} />
+            <Automation onDirtyChange={workflowDirty} />
           </Activity>
         )}
         {visited.has("preview") && (
           <Activity mode={display("preview")}>
-            <Preview mode={format} onModeChange={mode} />
+            <Preview mode={format} onModeChange={mode} onDirtyChange={previewDirty} />
           </Activity>
         )}
         {visited.has("fastnote") && (
           <Activity mode={display("fastnote")}>
-            <Notes />
+            <Notes onDirtyChange={noteDirty} />
           </Activity>
         )}
       </main>
