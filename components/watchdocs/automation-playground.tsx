@@ -444,10 +444,17 @@ export function AutomationPlayground({ onDirtyChange }: { onDirtyChange: (dirty:
     return () => window.removeEventListener("keydown", onKey)
   }, [selectedId, deleteNode])
 
+  const graph = JSON.stringify({ nodes, edges })
+  const previousGraph = useRef(graph)
   useEffect(() => {
-    onDirtyChange(JSON.stringify({ nodes, edges }) !== baseline.current)
-    setResult(null)
-  }, [nodes, edges, onDirtyChange])
+    onDirtyChange(graph !== baseline.current)
+  }, [graph, onDirtyChange])
+  useEffect(() => {
+    // Activity reconnects effects when returning to this tool. Only data changes
+    // invalidate a result; navigation and equivalent updates keep it available.
+    if (previousGraph.current !== graph) setResult(null)
+    previousGraph.current = graph
+  }, [graph])
 
   const resetView = () => {
     const el = viewportRef.current
