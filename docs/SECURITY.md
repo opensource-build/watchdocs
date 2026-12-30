@@ -1,5 +1,11 @@
 # Defensive review
 
+## Candidate dependency check · 2026-12-30 UTC
+
+At `af96660`, npm audit reported zero known matches for the full and production dependency trees. Exact-version GitHub Advisory Database queries for Next.js 16.5.3, DOMPurify 3.5.2, React 19.2.5 and React DOM 19.2.5 also returned no matches. The checks cover published package advisories at the time of the run. The container operating system is outside their scope.
+
+The container build accepts an optional HTTPS origin. Unset builds discourage indexing. Apply network or proxy access controls to protect a private deployment. See [deployment](../DEPLOYMENT.md#https-and-indexing) and [QA](QA.md).
+
 ## Discovery revision · 2026-12-28 UTC
 
 Both npm audit commands in the table below exited 0 again. Their reports matched the saved candidate JSON byte for byte. The lock and manifest are unchanged from 2e26b0f. All 364 dependency entries have registry.npmjs.org URLs and integrity fields. The earlier 56-record comparison remains dated to its original review. These checks cover npm advisories, without a container OS or historical secrets scan.

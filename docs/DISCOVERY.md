@@ -33,7 +33,7 @@ The current build works without a public domain. Leave `WATCHDOCS_SITE_URL` unse
 | [sitemap.xml](../app/sitemap.ts) | Returns HTTP 404 | Lists the workspace and guide |
 | [llms.txt](../app/llms.txt/route.ts) | Relative paths and public repository URL | Absolute site links and public repository URL |
 
-The website's robots file only applies to the origin that serves it. GitHub manages its own indexing rules. Set the optional origin in the **build** environment only after approving public access. It must be an HTTPS origin with a lowercase host and no credentials, path, query or fragment. Rebuild after changing or removing it. A runtime-only environment change will not update prerendered metadata.
+The website's robots file only applies to the origin that serves it. GitHub manages its own indexing rules. Set the optional origin in the **build** environment only after approving public access. It must be an HTTPS origin with a lowercase host and no credentials, path, query or fragment. Rebuild after changing or removing it. A runtime-only environment change will not update prerendered metadata. For containers, pass the origin as a Docker build argument or set it for Compose when rebuilding. See [HTTPS and indexing](../DEPLOYMENT.md#https-and-indexing).
 
 ## Answers and attribution
 

@@ -2,9 +2,9 @@
 
 ## WatchDocs v2.0.0
 
-The latest [verification](QA.md) covers the discovery changes following 2e26b0f, including the static guide, local branding and opt-in indexing. The clean run passed 22 Node tests and 13 Chromium cases. Use [discovery settings](DISCOVERY.md) for the optional public origin.
+The current implementation base is `af96660663221ef898db78a1b2c264b820852656`. [Verification](QA.md) records 26 Node tests, 57 Chromium cases and 9 rootless Docker/Compose checks at that base, plus the separate Issue #6 documentation checks. Use the [deployment guide](../DEPLOYMENT.md) for the optional public build origin.
 
-The [root README](../README.md) is the feature tour. The [index](screenshots/README.md) links to original PNGs under `public/screenshots/`. The package and container tag use 2.0.0. Serialized survey versions remain 1.0 for legacy input and 2.0 for current files. This is a local candidate.
+The [root README](../README.md) is the project showcase. The [gallery](screenshots/README.md) links to all 40 original captures under `public/screenshots/`. The package and container tag use 2.0.0. Serialized survey versions remain 1.0 for legacy input and 2.0 for current files. This is a local candidate.
 
 ## Earlier development checkpoints
 
@@ -22,9 +22,9 @@ The [root README](../README.md) is the feature tour. The [index](screenshots/REA
 
 ## Reproduce
 
-Repository `https://github.com/opensource-build/watchdocs.git`. The candidate branch `candidate/watchdocs-v2-publication` starts at `b4d255901e6ebff2a7326a06ca1008738379971f`. Earlier verification used the source tree represented by `c0cd6a8`. Later work updated the timing driver, gallery and search metadata.
+Use the [project repository](https://github.com/opensource-build/watchdocs) and the referenced source revision for each recorded result. The historical `candidate/watchdocs-v2-publication` branch started at `b4d255901e6ebff2a7326a06ca1008738379971f`. Earlier verification used the tree at `c0cd6a8`. Later work updated the timing driver, gallery and discovery metadata.
 
-From a clean candidate checkout, run `npm ci --ignore-scripts`. Use Node 24 and npm 11. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
+From a clean candidate checkout, run `npm ci --ignore-scripts`. Use Node 24 with npm. On Linux with Chromium installed at /usr/bin/chromium, run the full check sequence below.
 
 ```sh
 npm run typecheck && npm run lint && npm test
@@ -37,7 +37,9 @@ npm start
 
 For bundled Chromium, use `npx playwright install chromium` after dependency installation, then omit CHROMIUM_PATH. The browser suite expects an unused port 3360. Only set WATCHDOCS_TEST_PORT for a controlled local build. The configured override permits reusing an existing server. WATCHDOCS_CAPTURE=1 regenerates the gallery and sample SVGs. Review any new captures before committing.
 
-Inspect the candidate changes from the baseline with these commands.
+Run `node --test tests/docker-origin.mjs` explicitly on a rootless Docker context with Compose. The suite builds disposable images and tests loopback HTTP inside isolated containers. Set `WATCHDOCS_BUILD_CA` if the build requires an approved PEM CA bundle. The gallery test checks five unique README captures and all 40 versioned entries in the screenshot index. See the [documentation QA result](QA.md#issue-6-documentation-qa).
+
+Inspect the candidate changes from the historical baseline with these commands.
 
 ```sh
 git rev-parse HEAD
@@ -48,7 +50,7 @@ git ls-files
 
 ## Map for maintainers
 
-- Page lifecycle and shared styling live in app. Tool components live in components/watchdocs. The drawing, catalog, inspector and library have their own modules under diagram. Shared toast hooks use a single implementation.
+- Page lifecycle and shared styling live in app. Tool components live in components/watchdocs. The drawing, catalog, inspector and library have their own modules under diagram. Shared controls are under components/ui. Toasts use Sonner.
 - lib/project.ts owns project types and validation. Extend the migration tests before changing a serialized field. Keep lib/geometry.ts and the SVG renderer in agreement. Do not store a second graph for angled review.
 - lib/files.ts handles downloads and raster verification. lib/formatting.ts owns document filtering and lib/simulate.ts owns local traversal. Startup and timing helpers live in scripts.
 - The test matrix, baseline captures and final outputs are indexed in [QA](QA.md). The current source inventory can be regenerated with the Git commands above. No app-specific secrets or migrations are required.
