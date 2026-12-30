@@ -13,6 +13,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        WATCHDOCS_SITE_URL: ${WATCHDOCS_SITE_URL:-}
     # Tag the built image so it can be re-used, pushed, or pulled by name
     image: watchdocs:2.0.0
     container_name: watchdocs
