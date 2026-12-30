@@ -1,10 +1,10 @@
 # Deploy WatchDocs v2.0.0
 
-WatchDocs is an unreleased candidate. These commands apply to a source checkout containing the v2.0.0 candidate changes.
+These commands apply to a WatchDocs v2.0.0 source checkout.
 
 ## Development and standalone Node.js
 
-Use Node.js 24 and npm. The verified candidate used Node 24.24.0 and npm 12.2.3. Dependency installation needs access to the npm registry or a populated cache. Production builds fetch assets from Google Fonts.
+Use Node.js 24 and npm. Verification used Node 24.24.0 and npm 12.2.3. Dependency installation needs access to the npm registry or a populated cache. Production builds fetch assets from Google Fonts.
 
 ```sh
 npm ci --ignore-scripts

@@ -1,14 +1,14 @@
-# WatchDocs v2.0.0 · Local candidate
+# WatchDocs v2.0.0 release readiness
 
-The maintainer approved the README design for this local candidate. The package and image tag use 2.0.0. Survey files still use format 2.0. See the [showcase](README.md), [release notes](CHANGELOG.md) and [verification log](docs/QA.md).
+The maintainer approved the README design for v2.0.0. The package and image tag use 2.0.0. Survey files still use format 2.0. See the [showcase](README.md), [release notes](CHANGELOG.md) and [verification log](docs/QA.md).
 
-## Current candidate · 2026-12-30 UTC
+## Implementation and documentation verification · 2026-12-30 UTC
 
 The implementation at `af96660663221ef898db78a1b2c264b820852656` includes Issues #2–#5. It passed typecheck, lint, production build, 26 Node tests, 57 Chromium E2E tests and 9 rootless Docker/Compose integration checks. The [QA log](docs/QA.md#final-implementation--2026-12-30-utc) records the exact scope and dependency measurements. These results apply to the implementation base.
 
 Issue #6 groups five showcase screenshots in the README and retains all 40 in the [gallery](docs/screenshots/README.md). The gallery test verifies the five unique README captures, image descriptions and the complete index. The revised unit suite passes 26/26. See the [documentation QA](docs/QA.md#issue-6-documentation-qa) for the local render checks.
 
-The evidence covers Linux Chromium and isolated rootless Docker on Linux amd64. Qualification on physical mobile devices, other browser engines, assistive technologies and large field projects remains open. There is no v2.0.0 release yet.
+The evidence covers Linux Chromium and isolated rootless Docker on Linux amd64. Qualification on physical mobile devices, other browser engines, assistive technologies and large field projects remains open.
 
 ## Discovery revision · 2026-12-28 UTC
 

@@ -1,8 +1,6 @@
 # Changes
 
-## v2.0.0 · Unreleased
-
-### Candidate release notes
+## v2.0.0
 
 WatchDocs v2.0.0 brings a portable floor-plan survey, 2.5D review, document preview, field notes and workflow simulation into one local workspace. Survey JSON embeds the floor plan and supports migration of legacy 1.0 files. The current survey format remains 2.0.
 
@@ -12,7 +10,7 @@ WatchDocs v2.0.0 brings a portable floor-plan survey, 2.5D review, document prev
 - Accept optional `WATCHDOCS_SITE_URL` in Docker and Compose builds. Unset builds retain private indexing defaults. Invalid origins fail the build. (#5)
 - Group five linked product captures in the README and retain the complete 40-image gallery and historical QA evidence. (#6)
 
-### Earlier changes in this candidate
+### Additional changes
 
 - Allow a trusted CA bundle during container builds, make public assets readable by the runtime user and keep health checks on loopback. Correct the manifest icon size to match the 1024 × 1024 PNG.
 - Restore the README cover, tagline, badges and topic links. Include a separate social preview and [repository settings](docs/DISCOVERY.md).

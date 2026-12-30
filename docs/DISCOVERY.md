@@ -2,9 +2,9 @@
 
 ## Repository profile
 
-The [README](../README.md) includes the [cover](../public/branding/cover-v2.0.0.png), six local badges, topic links, a feature comparison, the 40-image tour and answers for installers. The badges are static labels for this candidate. Review them when the package, runtime or release status changes.
+The [README](../README.md) includes the [cover](../public/branding/cover-v2.0.0.png), seven local badges, topic links, a feature comparison and five showcase images. The [gallery](screenshots/README.md) links to all 40 captures. The Releases badge links to the GitHub release index. Review the version and technology labels when the package or runtime changes.
 
-A Git push does not update GitHub's About panel, topics or social preview. The following values are prepared for a maintainer to review when the branch is ready to publish.
+A Git push does not update GitHub's About panel, topics or social preview. Maintainers can use the following values in the repository profile.
 
 **Suggested About description**
 
