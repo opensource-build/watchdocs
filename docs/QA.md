@@ -2,6 +2,42 @@
 
 ## WatchDocs v2.0.0
 
+### Final implementation · 2026-12-30 UTC
+
+The Issue #6 documentation worktree uses verified implementation commit `af96660663221ef898db78a1b2c264b820852656`, after `6805f0a` (unsaved changes), `f993d6e` (simulation state), `44691fe` (dependency cleanup) and `af96660` (Docker origin). The checks below apply to those source revisions. Counts in earlier sections describe the runs at those checkpoints.
+
+| Check | Result at implementation base | Coverage |
+| --- | --- | --- |
+| Static checks and production build | Typecheck, lint and build passed | Default origin, standalone output |
+| Node tests | 26 passed | Project schema and geometry, discovery validation, then-current gallery contract |
+| Chromium production E2E | 57 passed | 28 unsaved-state cases, 11 simulation cases and 18 workspace cases, including WCAG checks at 1440, 1280, 390 and 320 px |
+| Rootless Docker and Compose | 9 passed | Build with unset, empty and HTTPS origins, rebuild to private, reject invalid origins, verify runtime overrides, crawler responses and Compose interpolation |
+| npm advisories | 0 reported for the full tree and production | 2026-12-30 registry audit against the candidate lockfile |
+
+Docker exercised Node 24 Alpine containers on Linux amd64 with no network, published ports or mounts. The final image ran healthy as UID 1001. Public and private cases checked metadata, canonical and social URLs, robots.txt, sitemap.xml and llms.txt. The Compose template was rendered and validated. This evidence covers isolated container execution and Compose configuration.
+
+### Dependency cleanup · 2026-12-29 UTC
+
+The clean baseline at `f993d6e` and cleanup at `44691fe` used the locked packages and production builds. These are filesystem and build output measurements.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Direct runtime dependencies | 50 | 20 |
+| Lockfile entries including root and optional platforms | 365 | 280 |
+| Installed `node_modules` (KiB) | 618,284 | 536,288 |
+| Generated static CSS (bytes) | 148,507 | 82,892 |
+| Generated static JS (bytes) | 1,151,312 | 1,151,312 |
+
+The cleanup removed 47 unused UI and hook files. CSS fell 44.18% raw and 37.15% gzipped. Installed size fell about 80 MiB. Fourteen Chromium frames across both 1440 and 390 px viewports matched pixel for pixel. Retained dependency versions and integrity metadata matched.
+
+### Issue #6 documentation QA
+
+The documentation review reuses the implementation base's typecheck, build, Chromium and Docker evidence. The initial README draft passed 25 of 26 unit tests because the old gallery assertion expected all 40 images in the root README. With maintainer approval, the revised assertion checks five distinct, described README captures and the complete 40-image gallery. The approved revision passed **26/26 unit tests** and lint.
+
+The documentation check covered 13 tracked Markdown files, 213 relative references and 18 Markdown anchors. All 48 original gallery and branding PNGs remain available, and the new TypeScript badge renders with the existing badge assets. All five showcase images link to their 1440 × 900 originals.
+
+The revised README was rendered locally with GitHub-compatible styling at 1440 px in light and dark themes and at 390 px in light theme. The two image pairs and the centered workflow capture fit within the article. An additional 320 px check found no page or table overflow. The images are thumbnails on narrow screens, with links to the originals for detail. Compose configuration was checked with an unset origin and a reserved HTTPS example during the documentation pass. Review captures are stored privately.
+
 ### Discovery candidate · 2026-12-28 UTC
 
 A fresh source copy with the discovery changes following 2e26b0f passed a clean install with scripts disabled, typecheck, lint, **22 Node tests**, the production build and **13 Chromium cases**. All six commands exited 0. No tests skipped. See the [sanitized log](evidence/checks-discovery.txt) for commands, results and warnings. The guide case checks crawler responses, social metadata, structured answers and the visible FAQ. The reserved HTTPS origin test ran separately on loopback and counts as a repeat of that case.
@@ -18,7 +54,7 @@ The final image ran as UID 1001 without a network connection or published ports.
 
 ### Earlier v2.0.0 gallery pass
 
-The package, lockfile root, browser title and container metadata now use version 2.0.0. No dependency version or serialized survey version changed. The [feature tour](../README.md) and [image index](screenshots/README.md) point to the same set of 40 production captures in [public/screenshots](../public/screenshots/).
+The package, lockfile root, browser title and container metadata now use version 2.0.0. No dependency version or serialized survey version changed. At that checkpoint, the feature tour and image index both pointed to the same set of 40 production captures in [public/screenshots](../public/screenshots/).
 
 [Command log](evidence/checks-v2.0.0.txt) from the local candidate with Node 24 and system Chromium. Type checking, lint, 20 Node tests, production build and 12 Playwright cases all exited 0. Capture mode used `CHROMIUM_PATH=/usr/bin/chromium WATCHDOCS_CAPTURE=1 npm run e2e`. The four browser widths cover 28 automated accessibility states. Module detection and terminal color warnings were non-fatal.
 

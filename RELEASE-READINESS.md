@@ -1,6 +1,14 @@
 # WatchDocs v2.0.0 · Local candidate
 
-The package and container image use 2.0.0. The survey file format remains 2.0. See the [feature tour](README.md), [screenshot index](docs/screenshots/README.md) and [verification log](docs/QA.md). No push, tag, deployment or public release.
+The maintainer approved the README design for this local candidate. The package and image tag use 2.0.0. Survey files still use format 2.0. See the [showcase](README.md), [release notes](CHANGELOG.md) and [verification log](docs/QA.md).
+
+## Current candidate · 2026-12-30 UTC
+
+The implementation at `af96660663221ef898db78a1b2c264b820852656` includes Issues #2–#5. It passed typecheck, lint, production build, 26 Node tests, 57 Chromium E2E tests and 9 rootless Docker/Compose integration checks. The [QA log](docs/QA.md#final-implementation--2026-12-30-utc) records the exact scope and dependency measurements. These results apply to the implementation base.
+
+Issue #6 groups five showcase screenshots in the README and retains all 40 in the [gallery](docs/screenshots/README.md). The gallery test verifies the five unique README captures, image descriptions and the complete index. The revised unit suite passes 26/26. See the [documentation QA](docs/QA.md#issue-6-documentation-qa) for the local render checks.
+
+The evidence covers Linux Chromium and isolated rootless Docker on Linux amd64. Qualification on physical mobile devices, other browser engines, assistive technologies and large field projects remains open. There is no v2.0.0 release yet.
 
 ## Discovery revision · 2026-12-28 UTC
 
@@ -14,7 +22,7 @@ The package and container image use 2.0.0. The survey file format remains 2.0. S
 | 3 · Usability | PASS | [UI review](docs/UI.md) covers the mobile README correction and the guide. The workspace passed 28 automated accessibility states across four widths. |
 | 4 · Engineering | PASS | Clean installation, typecheck, lint, 22 Node cases, production build and 13 Chromium scenarios passed. The opt-in guide case also passed on a separate local build. [QA details](docs/QA.md). |
 | 5 · Defensive checks | PASS | [Both npm reports](docs/SECURITY.md) refreshed with zero matches. No lock changes. Default crawler restrictions and static data reviewed. |
-| 6 · Documentation | PASS | [Feature tour](README.md) and [index](docs/screenshots/README.md) cover 40 captures. Local links, image decoding, both themes, [discovery settings](docs/DISCOVERY.md) and FAQ consistency checked. |
+| 6 · Documentation | PASS | At this checkpoint, the feature tour and [index](docs/screenshots/README.md) covered 40 captures. Local links, image decoding, both themes, [discovery settings](docs/DISCOVERY.md) and FAQ consistency checked. |
 | 7 · Final review | PASS | Separate read-only Codex passes covered presentation, engineering and defensive controls. The implementer reconciled the pending files, tests, image comparisons and earlier evidence. The visual reviewer rechecked the corrected mobile summary. |
 
 The [container checks](docs/QA.md#container-verification) passed on local Linux with an optional trusted CA bundle. The final image started as a non-root user and reported healthy. Compose configuration was checked without starting the stack. Real devices, other browser engines, screen readers and maximum-size loads remain unverified. Refresh advisories before distribution.

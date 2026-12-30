@@ -25,4 +25,13 @@ With the canvas focused, use V for Select, H for Pan, C for Connect, T for Note 
 - **Notes** supports font choices, size, emphasis, alignment and lists. Pasted content is plain text. Save downloads a formatted HTML note. Share sends plain text. Installed fonts and rich editing support vary across browsers.
 - **Automation** models a workflow. Add nodes from the palette, select them to edit configuration, variables and actions, and choose an output then another input to link nodes. Escape cancels linking. **Simulate** lists dependency order, including all branches. No expressions, credentials or scripts are evaluated. Use synthetic values. Save downloads a descriptive JSON snapshot with no import path.
 
-Only the survey's JSON is reopenable in WatchDocs. Verify each download before closing the tab.
+Only the survey's JSON is reopenable in WatchDocs. Verify each download before closing the tab. A download request can leave the unsaved warning active. Open a confirmed saved Survey file to replace its draft when needed.
+
+## Review and hand off
+
+Use the [gallery](screenshots/README.md) to compare the 2D and angled views, follow the phone inspector, and see Save, Open, import recovery and SVG export in context. The [sample 2D SVG](evidence/survey.svg) and [angled SVG](evidence/angled.svg) show the same fictional installation. Use editable JSON for the next installer and SVG for a drawing-only review. The angled view helps inspect routing and does not measure optical coverage or cable length.
+
+
+For a phone layout, use **Fit** for an overview, then zoom and pan to read port labels. Preview stacks source above the result on narrow screens. In Notes, scroll to the checklist and save from the bottom bar. In Automation, use **Nodes** and **Inspect** for the palette and settings, or **Locate node** to center a step.
+
+In the sample Markdown schedule, **CAM-01** maps to **P08** and **CAM-02** to **P09**. Edit a row to compare source and output. Switch to **HTML** for the Camera schedule fragment and choose **Export filtered HTML** to save what the preview retains. In Notes, select the three handover checks, choose **Numbered list**, then use **Save to Device**. In Automation, **Simulate** lists six steps in the sample. Both branches end at **Notify Ops**. Save a workflow snapshot to review its nodes, edges and variables. The webhook secret placeholder is excluded.

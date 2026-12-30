@@ -1,6 +1,10 @@
 # WatchDocs v2.0.0 screenshot index
 
-See the [illustrated feature tour](../../README.md) for captions and instructions. These full-size Chromium captures use the synthetic East Annex project and disposable drafts.
+The [README showcase](../../README.md#feature-showcase) selects five views. This gallery indexes all 40 original Chromium captures from the synthetic East Annex project and disposable drafts. Open a capture at full size to inspect labels or controls.
+
+- Start with the light and dark Survey views to compare controls. The floor plan stays light in both themes. The inspector, cable, region and note captures follow the [field walkthrough](../GUIDE.md#walk-the-floor).
+- Use the 390 px and 320 px captures to see the phone layout. **Fit** frames the plan. Use **Objects** to locate equipment and **Edit** to open its inspector where available.
+- Review the Save, Open, import error and SVG captures for Survey handoff. Notes and Automation have their own download examples. See [formats and limits](../GUIDE.md#document-the-job).
 
 | Workspace | Viewport | Capture |
 | --- | --- | --- |
@@ -45,6 +49,6 @@ See the [illustrated feature tour](../../README.md) for captions and instruction
 | Survey | 320 × 844 | [Inspector](../../public/screenshots/inspector-320-v2.0.0.png) |
 | Survey | 320 × 844 | [Review](../../public/screenshots/angled-320-v2.0.0.png) |
 
-To reproduce the screenshots, run `npm run build`, then `WATCHDOCS_CAPTURE=1 npm run e2e` with Chromium installed. See the [browser setup](../HANDOFF.md#reproduce). The test driver reads the package version for the filename suffix. Review captures before committing them.
+To reproduce the screenshots, run `npm run build`, then `WATCHDOCS_CAPTURE=1 npm run e2e` with Chromium installed. See the [browser setup](../HANDOFF.md#reproduce). The test driver reads the package version for the filename suffix. Run capture mode in an isolated checkout and compare the results before replacing any of the retained reference images.
 
 [Sample survey](../../public/east-annex.json) · [2D SVG](../evidence/survey.svg) · [2.5D SVG](../evidence/angled.svg) · [Original baseline](../evidence/baseline/) · [QA](../QA.md)
