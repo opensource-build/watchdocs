@@ -4,12 +4,28 @@ import { readFileSync } from "node:fs"
 import pkg from "../package.json" with { type: "json" }
 import { pageMetadata, pages, publicOrigin, software } from "../lib/discovery.ts"
 
-test("indexing is opt-in and requires an HTTPS origin", () => {
-  assert.equal(publicOrigin("  "), undefined)
-  for (const bad of ["bad", "http://example.org", "https://example.org/path", "https://example.org/?q=x", "https://example.org/#top", "https://user@example.org"]) {
-    assert.throws(() => publicOrigin(bad))
-  }
-  assert.equal(publicOrigin("https://example.org/"), "https://example.org")
+test("indexing stays private for unset, empty and whitespace origins", () => {
+  for (const value of [undefined, "", " ", "\t\n"]) assert.equal(publicOrigin(value), undefined)
+})
+
+test("public origins preserve explicit HTTPS ports and normalize a trailing slash", () => {
+  for (const [value, expected] of [
+    ["https://example.org", "https://example.org"],
+    ["https://example.org/", "https://example.org"],
+    ["  https://example.org/  ", "https://example.org"],
+    ["https://example.org:8443/", "https://example.org:8443"],
+    ["https://[::1]:8443/", "https://[::1]:8443"],
+  ]) assert.equal(publicOrigin(value), expected)
+})
+
+test("invalid origins fail closed rather than enabling indexing", () => {
+  for (const value of [
+    "bad", "example.org", "//example.org", "http://example.org", "ftp://example.org",
+    "https://example.org/path", "https://example.org/?q=x", "https://example.org/#top",
+    "https://user@example.org", "https://user:password@example.org",
+    "https://example.org?", "https://example.org#", "https://EXAMPLE.org",
+    "https://example.org:443", "https://example.org/../", "https://example.org//",
+  ]) assert.throws(() => publicOrigin(value), `Unexpectedly accepted ${value}`)
 })
 
 test("private pages omit public URLs and public pages have unique canonicals and a real social card", () => {

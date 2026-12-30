@@ -28,6 +28,9 @@ COPY . .
 # Disable Next.js telemetry at build time
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Public indexing is opt-in and baked into prerendered routes, not runtime env.
+ARG WATCHDOCS_SITE_URL=""
+
 # Build the Next.js app (produces .next/standalone when output: 'standalone')
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca SSL_CERT_FILE=/run/secrets/build_ca; fi && \
