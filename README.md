@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="public/branding/badge-version-v2.0.0.png" height="18" alt="Version 2.0.0"></a>
-  <a href="RELEASE-READINESS.md"><img src="public/branding/badge-status-v2.0.0.png" height="18" alt="Release status: candidate"></a>
+  <a href="https://github.com/opensource-build/watchdocs/releases"><img src="public/branding/badge-releases-v2.0.0.svg" height="18" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="public/branding/badge-license-v2.0.0.png" height="18" alt="MIT license"></a>
   <br>
   <a href="package.json"><img src="public/branding/badge-typescript-v2.0.0.svg" height="18" alt="TypeScript 5.7"></a>
@@ -69,7 +69,7 @@ Place devices on a floor plan, label the switch ports and attach notes where the
 
 ## 🚀 Quick start
 
-Use **Git, Node.js 24 with npm, and a modern browser**. The install uses the npm registry and the build fetches font assets from Google Fonts. Work from a checkout that includes the **v2.0.0 candidate** changes.
+Use **Git, Node.js 24 with npm, and a modern browser**. The install uses the npm registry and the build fetches font assets from Google Fonts.
 
 ```sh
 git clone https://github.com/opensource-build/watchdocs.git
@@ -220,7 +220,7 @@ docker-compose.yml       Self-hosting template
 - **#4** Remove 47 unused UI and hook files. Direct runtime dependencies fell **50 → 20**, installation footprint fell **about 80 MiB**, and generated CSS fell **44.18%**. Measured static JS size held steady.
 - **#5** Pass an optional HTTPS origin into Docker builds for canonical metadata and crawler routes.
 
-The audits at `af96660` reported zero npm advisories at the time. Browser QA covers Linux Chromium, including accessibility checks at four viewport widths. Docker QA covers isolated rootless Linux amd64 runs. Physical devices, other browser engines, screen readers and maximum-size projects remain outside those runs. **v2.0.0 is an unpublished candidate.**
+The audits at `af96660` reported zero npm advisories at the time. Browser QA covers Linux Chromium, including accessibility checks at four viewport widths. Docker QA covers isolated rootless Linux amd64 runs. Physical devices, other browser engines, screen readers and maximum-size projects remain outside those runs.
 
 <a name="documentation"></a>
 
@@ -232,7 +232,7 @@ The audits at `af96660` reported zero npm advisories at the time. Browser QA cov
 | [Deployment](DEPLOYMENT.md) · [Discovery](docs/DISCOVERY.md) | Runtime settings, indexing and reverse proxies |
 | [Architecture](docs/ARCHITECTURE.md) · [Maintainer handoff](docs/HANDOFF.md) | File formats, code map and checks |
 | [QA](docs/QA.md) · [Security](docs/SECURITY.md) | Verification evidence and review scope |
-| [Changelog](CHANGELOG.md) · [Release readiness](RELEASE-READINESS.md) | Candidate notes and acceptance record |
+| [Changelog](CHANGELOG.md) · [Release readiness](RELEASE-READINESS.md) | Release notes and acceptance record |
 
 ---
 
