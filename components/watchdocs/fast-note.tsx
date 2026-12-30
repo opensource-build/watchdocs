@@ -30,12 +30,24 @@ const FONT_OPTIONS = [
   { label: "Serif", value: "Georgia, 'Times New Roman', serif" },
   { label: "Mono", value: "var(--font-mono), monospace" },
 ]
+const INITIAL_NOTE = `<h2>East Annex · Survey log</h2>
+<p>Level 01 / First inspection</p><hr>
+<h3>Entry cameras</h3>
+<p><b>CAM-01 กล้องหน้าประตู</b> · Route through the east hall to SW-01, port P08.</p>
+<p>CAM-02 · Confirm the meeting room bracket position.</p>
+<h3>Before handover</h3>
+<ul><li>Label both ends of each run.</li><li>Check PoE load and record spare capacity.</li><li>Leave a 2 m loop above reception.</li></ul>`
+const INITIAL_FONT_SIZE = 16
 
-export function FastNote() {
+export function FastNote({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const initialized = useRef(false)
   const [fontFamily, setFontFamily] = useState(FONT_OPTIONS[0].value)
-  const [fontSize, setFontSize] = useState(16)
+  const [fontSize, setFontSize] = useState(INITIAL_FONT_SIZE)
+  const [content, setContent] = useState(INITIAL_NOTE)
+  const baseline = useRef(
+    JSON.stringify({ content: INITIAL_NOTE, fontFamily: FONT_OPTIONS[0].value, fontSize: INITIAL_FONT_SIZE }),
+  )
   const [align, setAlign] = useState<"left" | "center" | "right">("left")
   const [active, setActive] = useState({ bold: false, italic: false, underline: false })
 
@@ -43,20 +55,35 @@ export function FastNote() {
   useEffect(() => {
     if (editorRef.current && !initialized.current) {
       initialized.current = true
-      editorRef.current.innerHTML = `<h2>East Annex · Survey log</h2>
-<p>Level 01 / First inspection</p><hr>
-<h3>Entry cameras</h3>
-<p><b>CAM-01 กล้องหน้าประตู</b> · Route through the east hall to SW-01, port P08.</p>
-<p>CAM-02 · Confirm the meeting room bracket position.</p>
-<h3>Before handover</h3>
-<ul><li>Label both ends of each run.</li><li>Check PoE load and record spare capacity.</li><li>Leave a 2 m loop above reception.</li></ul>`
+      editorRef.current.innerHTML = INITIAL_NOTE
+      const initialContent = editorRef.current.innerHTML
+      baseline.current = JSON.stringify({
+        content: initialContent,
+        fontFamily: FONT_OPTIONS[0].value,
+        fontSize: INITIAL_FONT_SIZE,
+      })
+      setContent(initialContent)
     }
   }, [])
+
+  useEffect(() => {
+    const current = JSON.stringify({ content, fontFamily, fontSize })
+    onDirtyChange(current !== baseline.current)
+  }, [content, fontFamily, fontSize, onDirtyChange])
+
+  const syncContent = () => setContent(editorRef.current?.innerHTML ?? "")
 
   const exec = (cmd: string, value?: string) => {
     editorRef.current?.focus()
     document.execCommand(cmd, false, value)
+    syncContent()
     refreshActive()
+  }
+
+  const resizeFont = (delta: number) => {
+    const next = Math.max(10, Math.min(36, fontSize + delta))
+    if (next === fontSize) return
+    setFontSize(next)
   }
 
   const refreshActive = () => {
@@ -90,8 +117,12 @@ export function FastNote() {
       ],
       { type: "text/html" },
     )
-    download(blob, "watchdocs-note.html")
-    toast.success("HTML download requested")
+    try {
+      download(blob, "watchdocs-note.html")
+      toast.success("HTML download requested")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Download failed.")
+    }
   }
 
   const handleShare = async () => {
@@ -132,7 +163,7 @@ export function FastNote() {
             variant="ghost"
             size="icon"
             className="h-6 w-6"
-            onClick={() => setFontSize((s) => Math.max(10, s - 1))}
+            onClick={() => resizeFont(-1)}
             aria-label="Decrease font size"
           >
             <Minus className="h-3 w-3" />
@@ -142,7 +173,7 @@ export function FastNote() {
             variant="ghost"
             size="icon"
             className="h-6 w-6"
-            onClick={() => setFontSize((s) => Math.min(36, s + 1))}
+            onClick={() => resizeFont(1)}
             aria-label="Increase font size"
           >
             <Plus className="h-3 w-3" />
@@ -244,9 +275,11 @@ export function FastNote() {
               role="textbox"
               aria-label="Field notes"
               aria-multiline="true"
+              onInput={syncContent}
               onPaste={(e) => {
                 e.preventDefault()
                 document.execCommand("insertText", false, e.clipboardData.getData("text/plain"))
+                syncContent()
               }}
               onDrop={(e) => e.preventDefault()}
               suppressContentEditableWarning

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useLayoutEffect, type PointerEvent } from "react"
+import { useEffect, useState, useRef, useLayoutEffect, type PointerEvent } from "react"
 import {
   ArrowLeft,
   Box,
@@ -60,6 +60,7 @@ const uid = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new
 const title = (i: Item) => ("label" in i ? i.label : "content" in i ? i.content : i.name) || i.id
 const mobile = () => matchMedia("(max-width: 849px)").matches
 const sample = parseProject(demo)
+const projectFingerprint = (project: Project) => JSON.stringify(project)
 function replace(list: Item[], item: Item) {
   return list.map((o) => (o.id === item.id ? item : o))
 }
@@ -75,8 +76,12 @@ function updated(p: Project, item: Item, add = false) {
   return { ...p, [key]: add ? [...p[key], item] : replace(p[key], item) }
 }
 
-export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
+export function PlaygroundDiagram({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const [p, set] = useState(sample)
+  const baseline = useRef<string | null>(null)
+  const currentProject = useRef(p)
+  const baselineFrozen = useRef(false)
+  const [baselineReady, setBaselineReady] = useState(false)
   const [angled, angle] = useState(false)
   const [preview, look] = useState(() => blank().canvas)
   const [tool, choose] = useState<Tool>("Select")
@@ -101,6 +106,9 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
   const side = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
+    currentProject.current = p
+  }, [p])
+  useLayoutEffect(() => {
     const query = matchMedia("(max-width: 849px)")
     const resize = () => {
       setNarrow(query.matches)
@@ -115,21 +123,34 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
     const resize = () => {
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) return
+      const current = currentProject.current
       const rendered = svg.current?.querySelector<SVGGElement>("[data-drawing]")?.getBBox()
-      if (angled) look((v) => ({ ...v, ...fit(rect, bounds(p, true, rendered)) }))
-      else if (auto)
-        set((current) => ({
+      if (angled) look((v) => ({ ...v, ...fit(rect, bounds(current, true, rendered)) }))
+      else if (auto) {
+        const fitted = {
           ...current,
           canvas: { ...current.canvas, ...fit(rect, bounds(current, false, rendered)) },
-        }))
+        }
+        if (baseline.current === null) {
+          baseline.current = projectFingerprint(fitted)
+          setBaselineReady(true)
+        } else if (!baselineFrozen.current) baseline.current = projectFingerprint(fitted)
+        set(fitted)
+      }
     }
+    resize()
     const observer = new ResizeObserver(resize)
     observer.observe(el)
     return () => observer.disconnect()
   }, [auto, angled, angled ? p : null])
 
+  useEffect(() => {
+    if (baselineReady && baseline.current !== null)
+      onDirtyChange(projectFingerprint(p) !== baseline.current)
+  }, [p, onDirtyChange, baselineReady])
+
   function change(next: Project) {
-    onEdit()
+    baselineFrozen.current = true
     report("")
     autoFit(false)
     set(next)
@@ -141,6 +162,7 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
     }
     if (angled) look({ ...preview, ...patch })
     else {
+      baselineFrozen.current = true
       autoFit(false)
       set({ ...p, canvas: { ...p.canvas, ...patch } })
     }
@@ -339,7 +361,12 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
       change(updated(p, { ...s.item, x: snap(s.origin.x + dx / zoom), y: snap(s.origin.y + dy / zoom) }))
     else camera({ panOffset: { x: s.origin.x + dx, y: s.origin.y + dy } })
   }
-  function reset(next: Project, fitAll: boolean) {
+  function reset(next: Project, fitAll: boolean, replaceBaseline = false) {
+    if (replaceBaseline) {
+      baseline.current = projectFingerprint(next)
+      setBaselineReady(true)
+    }
+    baselineFrozen.current = true
     angle(false)
     mode("Select")
     autoFit(fitAll)
@@ -372,7 +399,7 @@ export function PlaygroundDiagram({ onEdit }: { onEdit: () => void }) {
         )
           throw Error("Unknown equipment or category.")
         if (!confirm("Replace the current diagram? Save a copy first if you need it.")) return
-        reset(next, false)
+        reset(next, false, true)
         toast.success("Project opened", {
           description: "Use Fit to frame this survey on a different screen.",
         })
